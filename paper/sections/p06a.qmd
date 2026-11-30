@@ -1,0 +1,213 @@
+# Results {#sec-results}
+
+## Findings at a glance {#sec-overview}
+
+**JKN served `r N$y24$text` weighted patients with appendicitis in 2024, and `r N$inp24$text` of the year's inpatient claims carried a perforation code.** The weighted number of patients served rose from `r N$y15$text` in 2015 to `r N$y24$text` in 2024 (@tbl-headline). Across the ten years, `r N$cov_fkrtl_only$text` of the patients were seen in hospital only, `r N$cov_fktp_only$text` in primary care only and `r N$cov_both$text` at both levels. The ten-year share of inpatient claims with a perforation code was `r N$inp_pool$text`, far below the shares in clinical series. Perforation codes appear mostly in outpatient claims (@sec-data-checks).
+
+```{r}
+#| label: tbl-headline
+#| tbl-cap: "Headline figures of the paper"
+# Headline table: the main figure of each research question. Reads the register of numbers (R/10_numbers.R); writes nothing.
+tab(data.frame(
+  Indicator = c("Patients served in 2024 and in 2015 (weighted)", "Annual rate of patients served per 100,000 JKN members, 2024 and 2015",
+                "Patients of the cohort, 2015 to 2024 (sample and weighted)", "Patients seen in hospital only, in primary care only and at both levels",
+                "Patients aged 15 to 24 years: share of the patients and share of the members",
+                "Women: share of the patients and share of the members",
+                "Inpatient claims with a perforation code: 2024 and 2015 to 2024",
+                "Claims with a perforation code in all hospital settings, 2024",
+                "Admissions with a referral link from primary care, 2015 to 2024 (inpatient claims)",
+                "Mean length of stay with and without a perforation code (strict set)",
+                "Inpatient case fatality (strict set)",
+                "Verified amount of hospital claims in 2024 and from 2015 to 2024",
+                "Mean verified amount of an inpatient claim with and without a perforation code",
+                "Patients served per 100,000 members over ten years: segments that are not subsidised against subsidised segments"),
+  Value = c(paste0(N$y24$text, " and ", N$y15$text), paste0(N$rate24$text, " and ", N$rate15$text), paste0(N$n_pat$text, " and ", N$wt_pat$text),
+            paste0(N$cov_fkrtl_only$text, ", ", N$cov_fktp_only$text, " and ", N$cov_both$text), paste0(N$age1524$text, " and ", N$age1524_mem$text),
+            paste0(N$fem$text, " and ", N$fem_mem$text), paste0(N$inp24$text, " and ", N$inp_pool$text), N$claim24$text, N$gate_inp_all$text,
+            paste0(N$los_perf$text, " and ", N$los_noperf$text, " days"), N$cfr_all$text,
+            paste0("IDR ", N$cost24$text, " billion and IDR ", N$cost_all$text, " billion"),
+            paste0("IDR ", N$cx_perf$text, " million and IDR ", N$cx_noperf$text, " million"), paste0(N$icl_nonpbi$text, " against ", N$icl_pbi$text)),
+  check.names = FALSE))
+```
+
+*Note.* Annual and cohort totals count unique patients. PSTV15 is the weight, and the amounts are nominal. The verified amount is the amount of hospital claims verified by BPJS Kesehatan (FKL48). The analysis reads perforation codes from a claim's secondary diagnoses. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; ARC analysis.
+
+## RQ1: How many patients does JKN serve, and how has the number changed? {#sec-rq1}
+
+### The patients counted {#sec-rq1-cohort}
+
+**The cohort holds `r N$n_pat$text` patients in the sample, identified through the diagnosis fields of hospital claims and primary-care claims.** Of the `r N$n_members$text` members in the sample, `r N$n_any_fkrtl$text` had a hospital claim over the ten years, `r N$n_fkrtl_pts$text` patients had an appendicitis code in a hospital claim and `r N$n_fktp_pts$text` patients had an appendicitis code in a primary-care claim (@tbl-cohort). The hospital and primary-care groups share `r N$n_both$text` patients, and the `r N$n_pat$text` patients in the cohort represent `r N$wt_pat$text` weighted patients.
+
+```{r}
+#| label: tbl-cohort
+#| tbl-cap: "Selection of the cohort, from the members of the sample to the patients with appendicitis. Unit: patients in the sample"
+# Table 0.1: cohort flow from sample members to the analytic cohort. Reads A$cohort_flow; writes outputs/t00_cohort_flow.csv.
+cf <- A$cohort_flow
+flow <- data.frame(
+  Step=c("Sample members (regular)","Has >=1 FKRTL claim 2015-2024",
+          "Patients with an appendicitis code in FKRTL","Patients with an appendicitis code in FKTP",
+          "Analytic appendicitis cohort (combined)"),
+  `Patients (raw sample)`=c(cf$member_cohort, cf$any_fkrtl_claim, cf$fkrtl_fcode_pts, cf$fktp_fcode_pts, cf$analytic_cohort),
+  check.names=FALSE)
+wcsv(flow,"t00_cohort_flow.csv")
+gfmt(gt::gt(flow) |> gt::fmt_number(2, decimals=0, sep_mark=","))
+```
+
+*Note.* The steps overlap, so the counts do not sum to the cohort count. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+**Acute appendicitis (K35) accounts for `r N$k35$text` of the weighted patients, unspecified appendicitis (K37) for `r N$k37$text` and other appendicitis (K36) for `r N$k36$text`.** The first applicable group in the order listed in @sec-data-defs determines each patient's type (@fig-type and @tbl-type). The sample counts `r N$k35_raw$text` patients with acute appendicitis, `r N$k37_raw$text` with unspecified appendicitis and `r N$k36_raw$text` with other appendicitis.
+
+```{r}
+#| label: fig-type
+#| fig-cap: "**Acute appendicitis accounts for four of every five patients.** Unit: weighted unique patients by type of appendicitis (ICD-10), 2015-2024. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-height: 3.2
+# Figure: distribution of patients by appendicitis type. Reads A$strata_patient; writes outputs/t01_strata_type.csv.
+sp <- A$strata_patient |> mutate(grp=as.character(grp))
+wcsv(sp,"t01_strata_type.csv")
+ggplot(sp, aes(reorder(grp,weighted), weighted, fill=grp)) +
+  geom_col(width=.7) + coord_flip() +
+  geom_text(aes(label=paste0(fmt(weighted)," (",pct_w,"%)")), hjust=-.05, size=3.2, color=NAVY) +
+  scale_fill_manual(values=GRP_COLS, guide="none") +
+  scale_y_continuous(limits=c(0,max(sp$weighted)*1.22), labels=label_number(scale=1e-3,suffix="k")) +
+  labs(x=NULL, y="Patients (weighted, national projection)") + th()
+```
+
+```{r}
+#| label: tbl-type
+#| tbl-cap: "Patients by type of appendicitis. Unit: unique patients"
+# Table 0.2: distribution of patients by appendicitis type. Reads A$strata_patient; writes nothing (the csv is written by the figure above).
+gfmt(gt::gt(sp) |> gt::cols_label(grp="Type (ICD-10)", weighted="Weighted", raw="Raw sample", pct_w="% (weighted)") |>
+  gt::fmt_number(c(weighted,raw), decimals=0, sep_mark=","))
+```
+
+*Note.* Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+### Patients served each year {#sec-rq1-trend}
+
+**The weighted number of patients served rose `r N$fold$text`-fold from 2015 to 2024, with a fall in 2020 and 2021.** Patients served numbered `r N$y15$text` in 2015 and `r N$y19$text` in 2019, fell to `r N$y20$text` in 2020 and `r N$y21$text` in 2021, then reached `r N$y22$text` in 2022, `r N$y23$text` in 2023 and `r N$y24$text` in 2024 (@fig-served). The regular sample counted `r N$raw15$text` patients in 2015 and `r N$raw24$text` in 2024.
+
+```{r}
+#| label: fig-served
+#| fig-cap: "**The weighted number of patients served by JKN more than doubled over the ten years, with a fall in 2020 and 2021.** Unit: weighted unique patients with an appendicitis claim in each year. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-height: 4
+# Figure: patients served per year. Reads A$prev_year_total; writes outputs/t09_prev_year.csv.
+pyt <- A$prev_year_total
+wcsv(pyt,"t09_prev_year.csv")
+ggplot(pyt, aes(yr, wt_pts)) + geom_col(fill=BLUE, width=.7) +
+  geom_text(aes(label=fmt(wt_pts)), vjust=-.5, size=2.8, color=NAVY) + yrx() +
+  scale_y_continuous(limits=c(0,max(pyt$wt_pts)*1.15), labels=label_number(scale=1e-3,suffix="k")) +
+  labs(x="Year", y="Patients served (weighted)") + th()
+```
+
+**The annual rate of patients served rose from `r N$rate15$text` to `r N$rate24$text` per 100,000 members, because the number of patients grew faster than the membership of JKN.** JKN membership rose `r N$memfold$text`-fold, from `r N$mem15$text` million in 2015 to `r N$mem24$text` million in 2024, against a `r N$fold$text`-fold rise in patients (@fig-rate and @tbl-a1). The rate fell to `r N$rate20$text` in 2020 and `r N$rate21$text` in 2021 and has risen every year since. The rate counts patients with a claim per JKN member, so the rise can reflect increased care-seeking, better coding or both. The rate does not measure appendicitis incidence.
+
+```{r}
+#| label: fig-rate
+#| fig-cap: "**The annual rate of patients served per 100,000 JKN members rose from 2015 to 2024, with a dip in 2020 and 2021.** Unit: weighted unique patients per 100,000 members of the national scheme in the year. The shaded years 2020 and 2021 fall in the COVID-19 pandemic. The members of each year are the totals of the national social security council. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; DJSN."
+#| fig-height: 4
+# Figure: annual rate of patients served per 100,000 JKN members. Reads A$prev_year_total and the membership totals; writes nothing (the table below holds the numbers).
+pr <- pyt |> left_join(denom, by="yr") |> mutate(rate=round(wt_pts/jkn*1e5,1))
+ggplot(pr, aes(yr, rate)) +
+  annotate("rect", xmin=2019.6, xmax=2021.4, ymin=-Inf, ymax=Inf, alpha=.07, fill=RED) +
+  geom_line(color=NAVY, linewidth=1.1) + geom_point(color=NAVY, size=2.6) +
+  geom_text(aes(label=rate), vjust=-1, size=2.9, color=NAVY) + yrx() +
+  scale_y_continuous(limits=c(0,max(pr$rate)*1.2)) +
+  labs(x="Year", y="Per 100,000 members") + th()
+```
+
+```{r}
+#| label: tbl-a1
+#| tbl-cap: "Patients served per year and rate per 100,000 JKN members. Unit: unique patients"
+# Table A.1: patients served per year and the annual rate. Reads A$prev_year_total and the membership totals; writes nothing.
+gfmt(gt::gt(pr |> select(yr,raw_pts,wt_pts,rate)) |>
+  gt::cols_label(yr="Year", raw_pts="Raw sample", wt_pts="Weighted", rate="Per 100k JKN") |>
+  gt::fmt_number(c(raw_pts,wt_pts), decimals=0, sep_mark=",") |> gt::fmt_number(yr, decimals=0, use_seps=FALSE))
+```
+
+*Note.* Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; membership totals of the national social security council.
+
+**The number of new patients rose from `r N$new18$text` in 2018 to `r N$new24$text` in 2024, with a fall to `r N$new20$text` in 2020 and `r N$new21$text` in 2021.** A new patient is a patient whose first claim in the sample falls in the year, and the count starts in 2018 so that three years of earlier history separate a new patient from a returning one (@fig-new). The sample counted `r N$newraw24$text` new patients in 2024.
+
+```{r}
+#| label: fig-new
+#| fig-cap: "**The number of new patients rose after the fall of 2020 and 2021.** Unit: weighted unique patients whose first claim in the sample falls in the year, from 2018. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-height: 4
+# Figure: new patients per year (first contact). Reads A$incidence; writes outputs/t10_incidence.csv.
+inc <- A$incidence |> arrange(yr)
+wcsv(inc,"t10_incidence.csv")
+ggplot(inc, aes(yr, wt_new)) + geom_line(color=TEAL, linewidth=1.2) + geom_point(color=TEAL, size=2.6) +
+  geom_text(aes(label=fmt(wt_new)), vjust=-1, size=2.8, color=TEAL) + yrx() +
+  scale_y_continuous(limits=c(0,max(inc$wt_new)*1.2), labels=label_number(scale=1e-3,suffix="k")) +
+  labs(x="Year", y="New patients (weighted)") + th()
+```
+
+## RQ2: Who are the patients? {#sec-rq2}
+
+### Age and sex {#sec-rq2-age}
+
+**Adolescents and young adults make up the largest part of the patients, and women outnumber men in the ages from 15 to 44 years.** Of the patients, `r N$age1524$text` are aged 15 to 24 years against `r N$age1524_mem$text` of the members, `r N$age2544$text` are aged 25 to 44 years, and `r N$age60$text` are aged 60 years or more against `r N$age60_mem$text` of the members (@fig-pyramid and @tbl-age). Women account for `r N$fem$text` of patients against `r N$fem_mem$text` of members and make up `r N$f1524$text` of patients aged 15 to 24 years and `r N$f2544$text` of patients aged 25 to 44 years, while men outnumber women among children and from age 45. The expectation of H1 holds for age and fails for sex, because the literature reports higher rates in men at every age [@addiss1990]. The claims cannot show whether the higher number of women than men among patients aged 15 to 44 years reflects more appendicitis, greater care-seeking among women or the coding of other diagnoses as appendicitis.
+
+```{r}
+#| label: fig-pyramid
+#| fig-cap: "**Appendicitis patients are concentrated in the age groups 15 to 44 years, and women outnumber men in two of the five age groups.** Unit: weighted unique patients by age in the year of the first claim and sex. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-height: 4.4
+# Figure: age-sex pyramid. Reads pt; writes outputs/t14_age_sex.csv (file labels as the deck builder reads them; the en dash of the age groups is replaced by a hyphen for display with relab()).
+pyr <- pt |> filter(!is.na(age_kat) & sex_lab %in% c("Male","Female")) |>
+  count(age_kat, sex_lab, wt=w, name="n") |>
+  mutate(n2=ifelse(sex_lab=="Male",-n,n))
+wcsv(pyr,"t14_age_sex.csv")
+pyr <- relab(pyr)
+ggplot(pyr, aes(age_kat, n2, fill=sex_lab)) + geom_col(width=.8) + coord_flip() +
+  geom_text(aes(label=fmt(abs(n2))), size=2.8, hjust=ifelse(pyr$n2<0,1.1,-.1), color=NAVY) +
+  scale_fill_manual(values=c("Male"=BLUE,"Female"=PURPLE), name=NULL) +
+  scale_y_continuous(labels=function(x) fmt(abs(x)), expand=expansion(mult=.14)) +
+  labs(x="Age group", y="Patients (weighted)") + th()
+```
+
+```{r}
+#| label: tbl-age
+#| tbl-cap: "Age distribution of the patients. Unit: unique patients"
+# Table A.3: age distribution of the patients. Reads pt; writes nothing.
+asx <- pt |> filter(!is.na(age_kat)) |> count(age_kat, wt=w, name="wt") |>
+  left_join(count(filter(pt,!is.na(age_kat)),age_kat,name="raw"),by="age_kat") |> mutate(pct=round(100*wt/sum(wt),1))
+gfmt(gt::gt(relab(asx)) |> gt::cols_label(age_kat="Age group", wt="Weighted", raw="Raw sample", pct="%") |>
+  gt::fmt_number(c(wt,raw), decimals=0, sep_mark=","))
+```
+
+*Note.* Age is defined for the calendar year of the first claim in the sample. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+### The patients against the members of JKN {#sec-rq2-profile}
+
+**Members of the formal-sector segment and of the highest ward class are over-represented among the patients, and members of the subsidised segments and of the lowest ward class are under-represented.** The formal-sector segment (PPU) accounts for `r N$seg_ppu$text` of patients against `r N$seg_ppu_mem$text` of members, with a representation index of `r N$ri_ppu$text`, and the two subsidised segments account for `r N$seg_apbn$text` and `r N$seg_apbd$text` of patients against `r N$seg_apbn_mem$text` and `r N$seg_apbd_mem$text` of members, with indexes of `r N$ri_apbn$text` and `r N$ri_apbd$text` (@tbl-table1 and @tbl-repr). Ward class I accounts for `r N$k1$text` of patients against `r N$k1_mem$text` of members, and ward class III accounts for `r N$k3$text` of patients against `r N$k3_mem$text` of members. The profiles of patients seen in primary care and in hospital differ little.
+
+```{r}
+#| label: tbl-table1
+#| tbl-cap: "Characteristics of the patients, by care level, and of the members of JKN. Unit: unique patients, weighted column per cent"
+# Table 1: characteristics of the patients and of the members. Reads A$table1; writes outputs/t15_table1.csv.
+t1 <- A$table1 |> mutate(across(c(FKTP,FKRTL,Overall,GeneralPop), ~ifelse(is.na(.),NA,.)))
+wcsv(t1,"t15_table1.csv")
+gfmt(gt::gt(relab(t1), groupname_col="char") |>
+  gt::cols_label(level="Category", FKTP="FKTP (%)", FKRTL="FKRTL (%)", Overall="Overall (%)", GeneralPop="General Population (%)") |>
+  gt::fmt_number(c(FKTP,FKRTL,Overall,GeneralPop), decimals=1) |>
+  gt::sub_missing(columns=everything(), missing_text="-"))
+```
+
+```{r}
+#| label: tbl-table1n
+#| tbl-cap: "Denominator of each column of the characteristics table. Unit: unique patients and members"
+# Table 1b: denominator for each column of Table 1. Reads A$table1_n; writes nothing.
+gfmt(gt::gt(A$table1_n) |> gt::cols_label(kolom="Column", wt="Weighted (n)", raw="Raw sample (n)") |>
+  gt::fmt_number(c(wt,raw), decimals=0, sep_mark=","))
+```
+
+```{r}
+#| label: tbl-repr
+#| tbl-cap: "Representation index of the patients against the members of JKN. Unit: unique patients; index above 1 means a larger share of the patients than of the members"
+# Table I.2: representation index of the patients against the general population. Reads A$repr_index; writes outputs/t39_repr_index.csv.
+ri <- A$repr_index
+wcsv(ri,"t39_repr_index.csv")
+gfmt(gt::gt(relab(ri)) |> gt::cols_label(char="Characteristic", level="Category", Overall="Patients (%)", GeneralPop="Members (%)", repr="Representation index") |>
+  gt::fmt_number(c(Overall,GeneralPop,repr), decimals=2))
+```
+
+*Note.* The members are the general JKN population in the sample, and the shares are weighted. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.

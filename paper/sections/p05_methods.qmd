@@ -1,0 +1,62 @@
+# Methods {#sec-methods}
+
+## Design and units of analysis {#sec-methods-design}
+
+The study is a descriptive analysis of claims. The analysis makes no estimates of exposure effects, and every difference between groups is an association. The analysis uses three units, and each exhibit caption names the unit. A **patient** is a person counted once, the unit for the number of patients served, patient profile, geography, equity measures and concentration of spending. A **claim or contact** is one service, and a patient may have many claims or contacts. The analysis of setting, referral, perforation ratio, severity group and cost uses the claim or contact. An **inpatient episode** is one hospital admission, the unit for length of stay and case fatality.
+
+## Weighting and rates {#sec-methods-weights}
+
+Every count in the paper is the sum of the patients' PSTV15 weights, with two exceptions. The perforation ratios by year, island, province, hospital class and entry pathway use unweighted sample claims because each ratio is a share of claims. The perforation share by membership segment uses unweighted sample patients. The annual rate of patients served is the weighted number of patients in a year per 100,000 members of the national scheme in the same year. The national social security council supplies each year's membership total. Rates by province, island and membership segment divide the weighted number of patients across the ten years by the weighted members of the sample, so the rates express the proportion of members ever served per 100,000 members or per 1,000 members. The proportion of members ever served covers multiple years, and the paper makes no comparison with the annual rate. The ranking of provinces by rates of patients served includes only provinces with a known code, and the text gives the sample counts for the provinces at the bottom of the ranking.
+
+## Perforation ratio {#sec-methods-perforation}
+
+The coded perforation ratio divides the number of claims with a perforation code by the number of appendicitis claims, using inpatient care for the primary indicator and all hospital settings for the claim-level context (@sec-data-defs). The ratio by island, province and hospital class is the claim-level ratio, because the summary tables give the inpatient ratio only by island, and the ratio by membership segment is the share of patients with a perforation code in any claim. The text identifies the ratio in each table. A province enters the ranking if the sample includes at least 30 appendicitis claims in the province. The paper reports the number of claims and perforation codes beside each ratio because one claim changes a ratio based on few events.
+
+## Hospital care, referral and other conditions {#sec-methods-care}
+
+The setting of a hospital claim is outpatient or inpatient, and the hospital class comes from the class recorded in the claim. A hospital claim carries a referral link when the referring-facility field (FKP02) lists a facility. The referring-facility field (FKP02) is populated from 2018. The member and referring-facility codes classify the referral as inside the district, across a district border within the province, or across a province border. The analysis reads the type of referrer for admissions. The severity group of an admission is the tier of the appendix procedure in the INA-CBG package (mild, moderate or severe). Admissions with another package form the group of ungrouped or non-surgical admissions. The analysis reads eight groups of codes for other conditions from the patients' hospital claims, covering hypertension I10 to I15, urinary tract infection N39, gastric and duodenal disorders K25 to K29, diabetes E10 to E14, anaemia D63 and D64, peritonitis K65, paralytic ileus and obstruction K56, and sepsis A41. The count of conditions per patient covers six of the eight groups, excluding anaemia and gastric and duodenal disorders. A patient with no code of a group in any hospital claim counts as having no condition of that group.
+
+## Equity measures {#sec-methods-equity}
+
+The **representation index** divides a group's share of the patients by the group's share of the members of the sample. At a value above 1, the group accounts for a larger share of patients than of members. The **inverse care law ratio** divides the weighted rate of patients served in the segments that are not subsidised by the weighted rate in the subsidised segments (PBI APBN and PBI APBD) [@hart1971]. The **concentration index** uses the five membership segments in a fixed order, from the central subsidised segment to the segment of non-workers. The index takes the Kakwani form with the weighted members of each segment as the population [@wagstaff1991]. The order of the segments is an assumption, because claims carry no household wealth, so the index measures concentration by membership segment alone. The analysis tests the social gradient of inpatient care across the five segments with an unweighted chi-square test and summarises the gradient with Cramer's V. The age-standardised ratio of a segment compares the cohort age structure with the age structure of the national population of 2020 (a table carried forward from an earlier analysis).
+
+## Cost and concentration of spending {#sec-methods-cost}
+
+Cost is the amount verified by BPJS Kesehatan (field FKL48), weighted by PSTV15 and expressed in IDR billion in current rupiah, without inflation adjustment. Cost figures exclude claims with a missing verified amount or a verified amount of zero or less. The excess cost of perforation compares mean and median verified amounts between inpatient claims with and without a perforation code. The concentration of spending ranks patients by the verified amounts of hospital claims and reports the share of total spending accounted for by the top 1, 5, 10 and 20 per cent of patients.
+
+## Inference {#sec-methods-inference}
+
+The paper reports weighted point estimates and the sample counts for each estimate, but no confidence intervals. The one per cent household sample is small for analysing perforation codes, so tables show the sample count for estimates based on few events. The only significance test is the chi-square test of the inpatient-care gradient.
+
+## Assumptions {#sec-methods-assumptions}
+
+@tbl-assumptions lists the assumptions behind the Results and shows what changes under each assumption.
+
+```{r}
+#| label: tbl-assumptions
+#| tbl-cap: "Assumptions of the analysis and what each assumption changes"
+# Table of the assumptions of the analysis. Reads nothing; writes nothing.
+tab(data.frame(
+  No = paste0("A", 1:8),
+  Assumption = c(
+    "The weights PSTV15 project the sample to the national membership",
+    "A code from K35 to K37 in any diagnosis field identifies a patient with appendicitis",
+    "A code K35.2, K35.3 or K65 among the secondary diagnoses marks a perforation",
+    "The incidence of appendicitis differs little between provinces",
+    "The verified amount of a claim is attributed to appendicitis when the claim is in the case universe",
+    "The other conditions are read from the hospital claims of the patients",
+    "The five membership segments have a fixed order",
+    "The members of each year are the totals of the national social security council, and the members of the rates over ten years are the weighted sample"),
+  `What the assumption changes` = c(
+    "The weighted members exceed the council total, so rates that divide by the weighted file are lower than rates that divide by the council total",
+    "People who are not diagnosed, not coded or not enrolled are absent, so the number served is a lower bound of the number of people with appendicitis",
+    "The perforation code is an administrative signal read from four-character codes among the secondary diagnoses, so the coded ratio is a lower bound of the share of perforated appendices",
+    "Rates of patients served that differ between provinces are read as differences in access, enrolment or coding, and a real difference in incidence would also appear as a difference in rate",
+    "The amount of a claim for a larger episode is counted as spending on appendicitis, and the amounts of 2015 and 2016 cover fewer claims than the amounts from 2017",
+    "Patients seen only in primary care have no information on other conditions, and the early years are under-counted because the admission diagnosis field is empty",
+    "The concentration index is a measure of the segments and not of wealth",
+    "The annual rate and the rate over ten years use different denominators and are not compared"),
+  check.names = FALSE))
+```
+
+*Note.* The analysis examines assumptions A5 and A6 using computed figures in Appendix A.4. *Source:* this study.

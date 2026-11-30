@@ -1,0 +1,110 @@
+# Appendix {.unnumbered}
+
+## A.1 Corrections and arithmetic checks of this edition {.unnumbered #sec-app-corrections}
+
+Every number of the tables of edition 3 is unchanged, and `r N$n_corr$text` statements and labels are corrected. @tbl-corrections gives each item in edition 3 and in this edition. The table that follows shows the arithmetic checks of the tables. The empty admission diagnosis field by year and the verified amount per claim by year are in Appendix A.4.
+
+```{r}
+#| label: tbl-corrections
+#| tbl-cap: "Statements and labels that changed in this edition against edition 3"
+# Table of the corrections, edition 3 to this edition. Reads the register of numbers (R/10_numbers.R); writes nothing.
+cor <- data.frame(
+  Item = c("Perforation ratio as an indicator", "Cause of the higher cost", "Pandemic and the ratio of 2021", "Hospital class", "Variation between provinces",
+           "Entry path", "Rate by province", "Incidence of appendicitis between regions", "Inpatient access", "Case fatality and other signals",
+           "Equity conclusion"),
+  `Edition 3` = c("The inpatient ratio is the clinically valid indicator of access to emergency surgery, a ruptured appendix that reaches the operating table too late",
+                  "The extra cost is a direct economic consequence of delayed referral, and a ruptured appendix burdens JKN with cost that faster surgery would prevent",
+                  "The ratio peaks in 2021, consistent with delayed care-seeking during the pandemic, and the charts carry the label Pandemic era",
+                  "Lower hospital classes tend to receive more advanced cases",
+                  "The wide variation between provinces signals inequity in access to emergency surgery",
+                  "The referral path is not the main lever against perforation, and the lever is diagnostic speed and surgical access",
+                  "The served rate by province is an unbiased rate per 100,000 members",
+                  "The incidence of appendicitis is fairly uniform, so a low rate means uneven surgical access and not a lower burden",
+                  "The chart is titled inpatient and surgical access",
+                  "Case fatality is not sensitive, and the perforation ratio and the excess cost are the more informative quality signals",
+                  "There is no meaningful socio-economic inequality among patients served, and the true gap lies before the JKN door"),
+  `This edition` = c(paste0("The ratio is a coded signal read among the secondary diagnoses and is ", N$inp_pool$text, ", far below clinical series, so the ratio cannot yet serve as an indicator of access (Discussion)"),
+                     "A perforation code goes with a higher amount, and the claims cannot show that delay caused the perforation or the amount",
+                     paste0("The ratio of 2021 falls in the second year of the pandemic and rests on ", N$inp21_n$text, " codes; the claims cannot confirm a link, and the chart shades the years without a label"),
+                     paste0("Classes A to D differ little, from ", N$hc_lo$text, " to ", N$hc_hi$text, ", with no rise from class A to class D"),
+                     "The ratios by province rest on few events and are reported with the counts, and the ratios are not read as inequity",
+                     "The referral pattern fits an emergency disease, and the paper does not name a lever",
+                     "The rate over ten years is the proportion of members ever served, and the paper does not compare the rate with the annual rate",
+                     "The paper states the assumption, cites the range in Western regions and says that access, enrolment and coding cannot be separated",
+                     "The exhibit is titled patients with an admission, because an admission is not an operation",
+                     "Case fatality is not sensitive, and the paper does not rank the other signals",
+                     "The gradient of inpatient care is weak, and the difference by segment lies in who is served, with the limit that the order of the segments is an assumption"),
+  check.names = FALSE)
+stopifnot(nrow(cor) == N$n_corr$value)   # the count printed in the text is the number of rows
+tab(cor)
+```
+
+*Note.* The corrections change wording and labels, and no number of an exhibit changes. *Source:* this study.
+
+### Arithmetic checks {.unnumbered #sec-app-qa}
+
+@tbl-qa lists the arithmetic checks that the render runs, and the render stops if one fails.
+
+```{r}
+#| label: tbl-qa
+#| tbl-cap: "Arithmetic checks of the tables of the analysis"
+# Table: arithmetic consistency checks. Reads the checks of R/09_checks.R; writes nothing.
+tab(data.frame(Check = names(CK$checks), Result = ifelse(CK$checks, "Holds", "Fails"), check.names = FALSE))
+```
+
+*Note.* *Source:* this study.
+
+## A.2 Where the exhibits of the earlier edition went {.unnumbered #sec-app-map}
+
+Every exhibit of edition 3 is kept, and @tbl-exhibit-map shows where each exhibit is in this edition. The paper has `r N$n_fig_ed3$text` figure files and `r N$n_tab_ed3$text` tables in edition 3, and the exhibits of this edition are numbered in order of appearance.
+
+```{r}
+#| label: tbl-exhibit-map
+#| tbl-cap: "Exhibits of edition 3 and where each is in this edition"
+# Table of the exhibits of edition 3 and their place in this edition. Reads data/exhibit_map.csv; writes nothing.
+tab(utils::read.csv("data/exhibit_map.csv", check.names = FALSE, na.strings = character(0)))
+```
+
+*Note.* *Source:* this study.
+
+## A.3 Companion tables and workbook {.unnumbered #sec-app-companion}
+
+```{r}
+#| label: companion-count
+#| include: false
+# Counts the companion csv files written by the exhibits above (the register file is not an exhibit). Reads outputs/; writes nothing.
+invisible(num("n_csv", length(setdiff(list.files(OUT_DIR, pattern = "\\.csv$"), "_numbers.csv")), as.character(length(setdiff(list.files(OUT_DIR, pattern = "\\.csv$"), "_numbers.csv")))))
+```
+
+The values behind every chart are available by exhibit in `r N$n_csv$text` files, and one workbook collects the main tables in `r N$n_sheets$text` sheets.
+
+## A.4 Data checks and choices of the analysis {.unnumbered #sec-app-checks}
+
+Two data checks support the analytical choices by showing how often the admission diagnosis field is empty and how the verified amount of a claim changes by year.
+
+### The admission diagnosis field by year {.unnumbered #sec-app-fkl15a}
+
+@tbl-check-fkl15a counts patients' hospital claims by year, including how many claims have an empty admission diagnosis field (FKL15A). The comorbidity scan uses only FKL15A and the secondary diagnoses, so the shares of other conditions are lower bounds in years with many empty values.
+
+```{r}
+#| label: tbl-check-fkl15a
+#| tbl-cap: "Hospital claims of the patients and claims with an empty admission diagnosis field, by year. Unit: claims in the sample"
+# Table: empty admission diagnosis field by year. Reads the checks of R/09_checks.R; writes nothing.
+tab(CK$na15_year |> transmute(Year = yr, `Hospital claims` = fmt(rows), `Empty admission diagnosis` = fmt(empty), `Share of the claims (%)` = f(share, 1)),
+    align = c("l", "r", "r", "r"))
+```
+
+*Note.* The case definition uses all five diagnosis fields, so the empty field does not change the cohort. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+### Verified amount per claim by year {.unnumbered #sec-app-amount}
+
+@tbl-check-amount shows the mean and median verified amount per hospital claim by year. Both measures fall between 2016 and 2017, and the analysis therefore avoids comparing amounts per claim before 2017 with amounts in later years.
+
+```{r}
+#| label: tbl-check-amount
+#| tbl-cap: "Mean and median verified amount per hospital claim, by year. Unit: IDR, claims in the sample"
+# Table: amount per claim by year. Reads A$cost_year; writes nothing.
+tab(A$cost_year |> transmute(Year = yr, Claims = fmt(n_claims), `Mean (IDR)` = fmt(mean_cost), `Median (IDR)` = fmt(median_cost)), align = c("l", "r", "r", "r"))
+```
+
+*Note.* The amount is the verified amount (FKL48). *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.

@@ -1,0 +1,17 @@
+# Answers to the research questions {#sec-answers}
+
+**RQ1. JKN served `r N$y24$text` weighted patients with appendicitis in 2024, and the annual rate of patients served rose from `r N$rate15$text` to `r N$rate24$text` per 100,000 members between 2015 and 2024.** The weighted number of patients rose `r N$fold$text`-fold and membership rose `r N$memfold$text`-fold, with a fall in 2020 and 2021, and the cohort holds `r N$n_pat$text` patients in the sample.
+
+**RQ2. Adolescents and young adults make up the largest part of the patients, with `r N$age1524$text` aged 15 to 24 years against `r N$age1524_mem$text` of the members, and women are `r N$fem$text` of the patients.** The formal-sector segment accounts for `r N$seg_ppu$text` of patients against `r N$seg_ppu_mem$text` of members, and the two subsidised segments account for `r N$seg_apbn$text` and `r N$seg_apbd$text` against `r N$seg_apbn_mem$text` and `r N$seg_apbd_mem$text`.
+
+**RQ3. Java and Sumatra hold `r N$isl_two$text` of the patients, Jawa Barat holds `r N$prov1$text` of the weighted patients, and `r N$mf_kab$text` of the patients are registered in the district of residence.** Per 100,000 members, the rate of patients served over ten years is `r N$srp_top1$text` in `r N$srp_top1_name$text` and `r N$srp_low1$text` in `r N$srp_low1_name$text`.
+
+**RQ4. Of the weighted patients, `r N$cov_fkrtl_only$text` were seen only in hospital and `r N$cov_fktp_only$text` only in primary care.** Outpatient claims are `r N$out_sh_all$text` of hospital claims, and `r N$gate_inp_all$text` of admissions carry a referral link from primary care. Of admissions with a recorded referring facility, `r N$refgeo_same$text` are referred within the district.
+
+**RQ5. The inpatient perforation ratio is `r N$inp_pool$text` over the ten years and `r N$inp24$text` in 2024, and the claim-level ratio across all settings is `r N$claim24$text` in 2024.** The ratio is highest in Maluku-Papua (`r N$isl_hi$text` at claim level and `r N$inpisl_hi$text` in admissions) and differs little between hospital classes A to D, and `r N$perf_out_share$text` of the claims with a perforation code are outpatient claims.
+
+**RQ6. Moderate and severe procedures make up `r N$sev_ms$text` of the admissions, perforated admissions stay `r N$los_perf$text` days against `r N$los_noperf$text`, and the inpatient case fatality is `r N$cfr_all$text`.** Hypertension is recorded for `r N$cm_ht$text` of the hospital patients, and `r N$cc0$text` have none of the six counted conditions.
+
+**RQ7. The verified amount of the hospital claims was IDR `r N$cost_all$text` billion from 2015 to 2024 and IDR `r N$cost24$text` billion in 2024.** Admissions account for `r N$adm_share$text` of the amount, and the costliest 10 per cent of patients account for `r N$par10$text`. An inpatient claim with a perforation code costs `r N$cx_ratio$text` times as much as an inpatient claim without a code.
+
+**RQ8. Per 100,000 members, the rate of patients served is `r N$icl_nonpbi$text` in segments that are not subsidised and `r N$icl_pbi$text` in subsidised segments, a ratio of `r N$icl$text`, while the share of patients with a perforation code is `r N$pbi_perf$text` in subsidised segments and `r N$nonpbi_perf$text` in the other segments.** The concentration indexes are `r N$ci_inp$text` for inpatient care and `r N$ci_perf$text` for the perforation share, and the rate of patients served in `r N$srp_top1_name$text` is `r N$srp_ratio$text` times the rate in `r N$srp_low1_name$text`.

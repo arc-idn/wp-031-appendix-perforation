@@ -1,0 +1,234 @@
+
+## RQ7: What does the care cost, and how much more does a perforated admission cost? {#sec-rq7}
+
+### Spending per year {#sec-rq7-year}
+
+**The verified amount of hospital claims rose from IDR `r N$cost15$text` billion in 2015 to IDR `r N$cost24$text` billion in 2024, and the ten-year total is IDR `r N$cost_all$text` billion.** The 2024 amount is `r N$cost_fold$text` times the 2017 amount (@fig-cost-year and @tbl-h1). Fewer claims have an amount in 2015 and 2016 than in later years, so the comparison starts in 2017 (@sec-data-checks). The mean verified amount of a claim in 2024 is IDR `r N$costmean24$text` million and the median is IDR `r N$costmed24$text` million, because most claims are outpatient claims with a small amount.
+
+```{r}
+#| label: fig-cost-year
+#| fig-cap: "**The verified amount of hospital appendicitis claims rose to more than twice the amount of 2017 by 2024.** Unit: weighted verified amount (FKL48) of hospital appendicitis claims in IDR billion, current rupiah. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-height: 4
+# Figure: hospital appendicitis claim spending per year. Reads A$cost_year; writes outputs/t33_cost_year.csv.
+cyr <- A$cost_year
+wcsv(cyr,"t33_cost_year.csv")
+ggplot(cyr, aes(yr, total_bil_idr)) + geom_col(fill=AMBER, width=.7) + yrx() +
+  geom_text(aes(label=format(round(total_bil_idr),big.mark=",")), vjust=-.5, size=2.7, color=NAVY) +
+  scale_y_continuous(limits=c(0,max(cyr$total_bil_idr)*1.18)) +
+  labs(x="Year", y="Spending (Rp billion)") + th()
+```
+
+```{r}
+#| label: tbl-h1
+#| tbl-cap: "Verified amount of hospital appendicitis claims per year. Unit: claims in the sample and weighted amount"
+# Table H.1: spending per year. Reads cyr; writes nothing.
+gfmt(gt::gt(cyr |> select(yr,n_claims,total_bil_idr,mean_cost,median_cost)) |>
+  gt::cols_label(yr="Year", n_claims="Claims", total_bil_idr="Spending (Rp billion)", mean_cost="Mean (Rp)", median_cost="Median (Rp)") |>
+  gt::fmt_number(c(n_claims,mean_cost,median_cost), decimals=0, sep_mark=",") |> gt::fmt_number(total_bil_idr, decimals=1) |> gt::fmt_number(yr, decimals=0, use_seps=FALSE))
+```
+
+*Note.* The amount is the verified amount (FKL48), weighted by PSTV15 and in current rupiah. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+### Type, setting and concentration {#sec-rq7-drivers}
+
+**Admissions carry `r N$adm_share$text` of the verified amount, and acute appendicitis carries `r N$k35_cost_share$text`.** On average, inpatient claims cost IDR `r N$cx_k35$text` million for acute appendicitis, IDR `r N$cx_k36$text` million for other appendicitis and IDR `r N$cx_k37$text` million for unspecified appendicitis, compared with IDR `r N$cx_out$text` million for an outpatient claim (@fig-cost-group). The expectation of H5 holds for the setting: an admission costs `r N$x_inp_out$text` times as much as an outpatient claim on average.
+
+**A small share of patients carries a large share of the amount: the costliest 10 per cent of patients carry `r N$par10$text` and the costliest 20 per cent carry `r N$par20$text`.** The costliest 1 per cent of patients account for `r N$par1$text` and the costliest 5 per cent for `r N$par5$text` (@fig-pareto).
+
+```{r}
+#| label: fig-cost-group
+#| fig-cap: "**Admissions for acute appendicitis account for most of the verified amount.** Unit: weighted verified amount (FKL48) in IDR billion by type of appendicitis and setting, current rupiah. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-height: 4
+# Figure: spending by appendicitis type and setting. Reads A$cost_group; writes outputs/t34_cost_group.csv.
+cg <- A$cost_group |> mutate(grp=as.character(grp))
+wcsv(cg,"t34_cost_group.csv")
+ggplot(cg, aes(grp, total_bil_idr, fill=setting)) + geom_col(position="dodge", width=.7) +
+  scale_fill_manual(values=c("Inpatient"=NAVY,"Outpatient"=BLUE), name=NULL) +
+  scale_y_continuous(limits=c(0,NA)) +
+  labs(x=NULL, y="Spending (Rp billion)") + th() +
+  theme(axis.text.x=element_text(angle=12, hjust=1))
+```
+
+```{r}
+#| label: fig-pareto
+#| fig-cap: "**The costliest tenth of the patients carries almost a third of the verified amount.** Unit: share of the total weighted verified amount carried by the most expensive patients, ranked by the verified amount of the hospital claims of each patient. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-height: 3.8
+# Figure: concentration of spending (Pareto). Reads A$pareto; writes outputs/t35_pareto.csv.
+par <- A$pareto
+wcsv(par,"t35_pareto.csv")
+ggplot(par, aes(factor(top_pct), spend_share)) +
+  geom_col(fill=PURPLE, width=.6) +
+  geom_text(aes(label=paste0(spend_share,"%")), vjust=-.5, size=3.2, color=NAVY) +
+  scale_y_continuous(limits=c(0,max(par$spend_share)*1.2)) +
+  labs(x="Most expensive patients (%)", y="Share of total spending (%)") + th()
+```
+
+**A few payment groups of the INA-CBG package account for the largest part of the verified amount.** The mild appendix procedure accounts for IDR `r N$cbg1_bil$text` billion across `r N$cbg1_n$text` claims, and the group of other digestive-system procedures (mild) for IDR `r N$cbg2_bil$text` billion across `r N$cbg2_n$text` claims (@tbl-h2). The two most frequent groups, wound care and other minor chronic illness, have `r N$cbg_w_n$text` and `r N$cbg_m_n$text` claims but account for only IDR `r N$cbg_w_bil$text` and `r N$cbg_m_bil$text` billion, with mean amounts per claim of IDR `r N$cbg_w_mean$text` million and IDR `r N$cbg_m_mean$text` million, respectively.
+
+```{r}
+#| label: tbl-h2
+#| tbl-cap: "The 15 payment groups (INA-CBG) with the most claims in appendicitis care. Unit: claims in the sample and weighted amount"
+# Table H.2: top 15 payment groups. Reads A$cbg_top; writes outputs/t36_cbg_top.csv.
+cbt <- A$cbg_top
+wcsv(cbt,"t36_cbg_top.csv")
+gfmt(gt::gt(cbt) |> gt::cols_label(cbg="INA-CBG description", n_claims="Claims", total_bil_idr="Spending (Rp billion)", mean_cost="Mean (Rp)") |>
+  gt::fmt_number(c(n_claims,mean_cost), decimals=0, sep_mark=",") |> gt::fmt_number(total_bil_idr, decimals=2))
+```
+
+*Note.* Four groups appear under numeric package codes because the package uses numeric codes in 2015 and 2016 and the descriptions are unavailable. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+### The cost of a perforated admission {#sec-rq7-perforation}
+
+**An inpatient claim with a perforation code costs IDR `r N$cx_perf$text` million on average, `r N$cx_ratio$text` times the IDR `r N$cx_noperf$text` million average for an inpatient claim without a code.** The median amount is IDR `r N$cx_perf_med$text` million against IDR `r N$cx_noperf_med$text` million (@fig-excess and @tbl-excess). Claims with a perforation code account for `r N$perf_adm_share$text` of admissions and `r N$perf_amt_share$text` of the weighted inpatient amount. A perforation code goes with a higher claim amount, but the claims cannot show that delay caused the perforation or the higher amount.
+
+```{r}
+#| label: fig-excess
+#| fig-cap: "**An inpatient claim with a perforation code costs more than twice as much as an inpatient claim without a code.** Unit: verified amount (FKL48) per inpatient appendicitis claim in IDR million, mean and median. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024."
+#| fig-height: 4
+# Figure: inpatient claim cost with and without a perforation code. Reads A$cost_excess; writes outputs/t08_cost_excess.csv.
+ce <- A$cost_excess
+wcsv(ce,"t08_cost_excess.csv")
+cel <- ce |> select(perf_lab, mean_cost, median_cost) |>
+  tidyr::pivot_longer(c(mean_cost,median_cost), names_to="stat", values_to="v") |>
+  mutate(stat=recode(stat, mean_cost="Mean", median_cost="Median"))
+ggplot(cel, aes(perf_lab, v, fill=perf_lab)) + geom_col(width=.65) +
+  geom_text(aes(label=fmt(v)), vjust=-.4, size=3, color=NAVY) +
+  facet_wrap(~stat) + scale_fill_manual(values=PERF_COLS, guide="none") +
+  scale_y_continuous(limits=c(0,NA), expand=expansion(mult=c(0,.12)), labels=label_number(scale=1e-6)) +
+  labs(x=NULL, y="Cost per claim (Rp million)") + th()
+```
+
+```{r}
+#| label: tbl-excess
+#| tbl-cap: "Verified amount of inpatient claims with and without a perforation code. Unit: inpatient claims in the sample"
+# Table 1.6: perforation excess cost, inpatient. Reads ce; writes nothing.
+gfmt(gt::gt(ce |> select(perf_lab,n_inp,mean_cost,median_cost)) |>
+  gt::cols_label(perf_lab="Status", n_inp="Inpatient claims", mean_cost="Mean cost (Rp)", median_cost="Median cost (Rp)") |>
+  gt::fmt_number(c(n_inp,mean_cost,median_cost), decimals=0, sep_mark=","))
+```
+
+*Note.* The amount is the verified amount (FKL48). Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+## RQ8: Are the patients served and the perforation share spread equally? {#sec-rq8}
+
+### Perforation by membership segment {#sec-rq8-perforation}
+
+**The share of patients with a perforation code is `r N$pbi_perf$text` in the subsidised segments and `r N$nonpbi_perf$text` in the other segments, and the five segments differ by `r N$seg_perf_range$text` percentage points without a gradient.** The regional subsidised segment (`r N$sp_apbd$text`) and self-paying segment (`r N$sp_pbpu$text`) have the highest shares and the central subsidised segment (`r N$sp_apbn$text`) the lowest (@fig-perf-seg and @tbl-perf-seg). The unit is the patient with a perforation code in any claim and any setting. The share of patients with a perforation code is `r N$ei_mp$text` in Maluku-Papua, `r N$ei_java$text` in Java and `r N$ei_sul$text` in Sulawesi (@fig-equity).
+
+```{r}
+#| label: fig-perf-seg
+#| fig-cap: "**The share of patients with a perforation code shows no gradient across membership segments, and the share is the same for subsidised and other members.** Left panel: share of patients with a perforation code in any claim, by membership segment. Right panel: the same share for subsidised (PBI) and other members. Unit: unique patients in the sample. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024."
+#| fig-height: 4
+# Figure: perforation share by membership segment and PBI status. Reads A$perf_seg and A$perf_pbi; writes outputs/t07_perf_seg.csv and outputs/t07b_perf_pbi.csv.
+ps <- A$perf_seg |> arrange(desc(perf_pct))
+pbi <- A$perf_pbi
+wcsv(ps,"t07_perf_seg.csv"); wcsv(pbi,"t07b_perf_pbi.csv")
+p1 <- ggplot(ps, aes(reorder(seg_lab,perf_pct), perf_pct, fill=perf_pct)) + geom_col(width=.7) + coord_flip() +
+  geom_text(aes(label=paste0(perf_pct,"%")), hjust=-.15, size=3.1, color=NAVY) +
+  scale_fill_gradient(low=TEAL, high=RED, guide="none") + scale_y_continuous(limits=c(0,max(ps$perf_pct)*1.25)) +
+  labs(x=NULL, y="Perforation share (%)") + ggtitle("By membership segment") + th()
+p2 <- ggplot(pbi, aes(reorder(pbi,perf_pct), perf_pct, fill=pbi)) + geom_col(width=.55) +
+  geom_text(aes(label=paste0(perf_pct,"%")), vjust=-.5, size=3.3, color=NAVY) +
+  scale_fill_manual(values=c("PBI (Subsidised)"=RED,"Non-PBI"=TEAL), guide="none") +
+  scale_y_continuous(limits=c(0,max(pbi$perf_pct)*1.25)) + labs(x=NULL, y="Perforation share (%)") + ggtitle("PBI and non-PBI") + th()
+p1 + p2
+```
+
+```{r}
+#| label: tbl-perf-seg
+#| tbl-cap: "Share of patients with a perforation code by membership segment. Unit: unique patients in the sample"
+# Table 1.5: perforation share by membership segment. Reads ps; writes nothing.
+gfmt(gt::gt(ps) |> gt::cols_label(seg_lab="Segment", perf="Perforation patients", tot="Total patients", perf_pct="Perforation ratio (%)"))
+```
+
+*Note.* The comparison excludes patients with a missing segment (fewer than 10). Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+### Patients served by segment and island {#sec-rq8-served}
+
+**The rate of patients served over ten years is `r N$icl$text` times as high in the segments that are not subsidised as in the subsidised segments.** The rate is `r N$icl_nonpbi$text` per 100,000 members in unsubsidised segments and `r N$icl_pbi$text` in the two subsidised segments, with the highest rate in the formal-sector segment (`r N$sg_ppu$text`) and the lowest in the central subsidised segment (`r N$sg_apbn$text`) (@fig-equity and @tbl-i1). The pattern follows the ability to pay and fits the second part of H7 [@hart1971]. The rates use the members of each segment as the denominator, so the gradient reflects differences in the proportion served and does not come from segment size.
+
+```{r}
+#| label: fig-equity
+#| fig-cap: "**The share of patients with a perforation code differs by island, and the rate of patients served rises from the subsidised to the formal-sector segments.** Left panel: share of patients with a perforation code by island of residence. Right panel: weighted patients served per 100,000 members over ten years by membership segment. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15 for the right panel."
+#| fig-height: 4
+# Figure: perforation share by island and served rate by segment. Reads A$equity_segment, A$equity_island, A$repr_index, A$ses_gradient; writes outputs/t37_equity_segment.csv, outputs/t38_equity_island.csv.
+es <- A$equity_segment; ei <- A$equity_island; ri <- A$repr_index
+wcsv(es,"t37_equity_segment.csv"); wcsv(ei,"t38_equity_island.csv")
+p1 <- ggplot(ei, aes(reorder(island,pct_perf), pct_perf, fill=island)) + geom_col(width=.7) + coord_flip() +
+  geom_text(aes(label=paste0(pct_perf,"%")), hjust=-.1, size=3, color=NAVY) +
+  scale_fill_manual(values=ISL_COLS, guide="none") + scale_y_continuous(limits=c(0,max(ei$pct_perf)*1.25)) +
+  labs(x=NULL, y="% of patients with perforation") + ggtitle("By island") + th()
+sg <- A$ses_gradient |> filter(!is.na(segmen))
+p2 <- ggplot(sg, aes(reorder(segmen,rate_per100k), rate_per100k, fill=pbi)) + geom_col(width=.7) + coord_flip() +
+  geom_text(aes(label=fmt(rate_per100k)), hjust=-.1, size=2.9, color=NAVY) +
+  scale_fill_manual(values=c("PBI (Subsidised)"=AMBER,"Non-PBI"=NAVY), name=NULL) +
+  scale_y_continuous(limits=c(0,max(sg$rate_per100k)*1.25)) +
+  labs(x=NULL, y="Per 100,000 members") + ggtitle("Patients served by segment") + th()
+p1 + p2
+```
+
+```{r}
+#| label: tbl-i1
+#| tbl-cap: "Equity by subsidy status: patients, visits, inpatient care, perforation share and verified amount. Unit: unique patients"
+# Table I.1: equity by PBI status. Reads es; writes nothing.
+gfmt(gt::gt(es) |> gt::cols_label(pbi="PBI status", n_pts="Sample", wt_pts="Weighted", mean_visits="Mean visits",
+  pct_inp="% inpatient", pct_perf="% perforation", median_cost="Median total cost (Rp)") |>
+  gt::fmt_number(c(wt_pts,median_cost), decimals=0, sep_mark=","))
+```
+
+*Note.* The mean number of visits is shown with one decimal. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+### Concentration index and gradient of inpatient care {#sec-rq8-ci}
+
+**The concentration indexes of inpatient care and of the perforation share are close to zero, and the gradient of inpatient care across the segments is weak.** The index is `r N$ci_inp$text` for inpatient care and `r N$ci_perf$text` for the perforation share (@tbl-ci). The share of patients with an admission ranges from `r N$ses_lo$text` to `r N$ses_hi$text` across the five segments (@tbl-ses), and the chi-square test of the gradient gives p `r N$chi_p$text` with a Cramer's V of `r N$cramer$text`; the test detects a small effect because the sample is large. Admission use therefore differs little by segment among patients already served, while the difference by segment lies in who is served.
+
+```{r}
+#| label: tbl-ci
+#| tbl-cap: "Concentration index by outcome. Unit: unique patients"
+# Table I.4: concentration index by outcome (locked ARC method; computed in R/09_checks.R). Reads ci_inp and ci_perf; writes nothing.
+ci_tbl <- data.frame(
+  `Outcome measure`=c("Ever inpatient","Perforation"),
+  `Concentration Index`=c(sprintf("%.3f", ci_inp$CI), sprintf("%.3f", ci_perf$CI)),
+  check.names=FALSE)
+ci_tbl |> gt::gt() |> gfmt()
+```
+
+*Note.* The index lies between -1 and 1. The order PBI APBN, PBI APBD, PBPU, PPU and non-workers provides only a proxy for household wealth. A concentration index of wealth would need survey data on household wealth. The mean visit count is not a proportion between 0 and 1, so the locked method does not apply and the table shows the index for the two proportions. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+```{r}
+#| label: tbl-ses
+#| tbl-cap: "Share of patients with an admission by membership segment. Unit: unique patients"
+# Table I.5: inpatient gradient by segment (the chi-square test and Cramer's V are computed in R/09_checks.R). Reads ses_inp; writes nothing.
+ses_inp |> transmute(Segment, Sample=fmt(n), `% ever inpatient`=format(round(pct_inp,1),nsmall=1)) |>
+  gt::gt() |> gfmt()
+```
+
+*Note.* The chi-square test is unweighted and the percentages are weighted. A small Cramer's V means a weak gradient among patients already served. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+### Age-standardised ratio {#sec-rq8-agestd}
+
+**After direct standardisation for age, the formal-sector segment has a ratio of `r N$as_ppu$text` and non-workers have a ratio of `r N$as_bp$text`; the other three segments lie between `r N$as_lo3$text` and `r N$as_hi3$text`.** The ratio uses the cohort composition as the reference, with 1 denoting the cohort composition (@fig-agestd and @tbl-i6). The table presents an earlier calculation of the same data without recalculating the ratios.
+
+```{r}
+#| label: fig-agestd
+#| fig-cap: "**Age-standardised ratios of patients differ little between segments, except for non-workers.** Unit: age-standardised ratio of weighted patients by membership segment, relative to the cohort composition (a value of 1 is the cohort composition, dashed line). Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; a table carried forward from an earlier analysis."
+#| fig-height: 3.6
+# Figure: age-standardised ratio by membership segment. Reads data/frozen/edition2/age_std_seg.csv; writes outputs/t41_age_std_seg.csv.
+as2 <- read.csv("data/frozen/edition2/age_std_seg.csv", check.names=FALSE)
+wcsv(as2, "t41_age_std_seg.csv")
+ggplot(as2, aes(reorder(segment, age_std_ratio), age_std_ratio)) + geom_col(width=.65, fill=BLUE) +
+  geom_hline(yintercept=1, colour="black", linewidth=.4, linetype="dashed") + coord_flip() +
+  geom_text(aes(label=sprintf("%.3f", age_std_ratio)), hjust=-.15, size=3.2, color=NAVY) +
+  scale_y_continuous(limits=c(0, max(as2$age_std_ratio)*1.2)) +
+  labs(x=NULL, y="Age-standardised ratio") + th()
+```
+
+```{r}
+#| label: tbl-i6
+#| tbl-cap: "Age-standardised ratio by membership segment. Unit: unique patients"
+# Table I.6: age-standardised ratio by segment. Reads as2; writes nothing.
+gfmt(gt::gt(as2) |> gt::cols_label(segment="Segment", patients_weighted="Patients (weighted)", age_std_ratio="Age-std ratio") |>
+  gt::fmt_number(patients_weighted, decimals=0, sep_mark=",") |> gt::fmt_number(age_std_ratio, decimals=3))
+```
+
+*Note.* The ratio uses direct standardisation to the age structure of the 2020 national population and is not an absolute rate because national age-specific denominators are unavailable here. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024.

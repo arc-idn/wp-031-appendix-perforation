@@ -1,0 +1,307 @@
+
+## RQ5: How often do the claims carry a perforation code, and where is the share highest? {#sec-rq5}
+
+### The perforation ratio over time {#sec-rq5-time}
+
+**The inpatient perforation ratio is `r N$inp_pool$text` over the ten years and `r N$inp24$text` in 2024, far below the shares of clinical series.** The pooled ratio is based on `r N$perf_inp_n$text` claims with a perforation code among `r N$inp_n$text` inpatient claims, and the 2024 ratio on `r N$inp24_n$text` codes among `r N$inp24_tot$text` claims (@fig-perf-inp and @tbl-perf-year). A clinical series of adults who had an appendectomy reported `r N$drake_perf$text` perforated appendices [@drake2014], so the expectation of H3 holds. In the `r N$inp_n_big$text` years with at least 10 codes the yearly ratio ranges from `r N$inp_lo$text` to `r N$inp_hi$text`, based on `r N$inp_ev_lo$text` to `r N$inp_ev_hi$text` codes a year; the other `r N$inp_n_small$text` years record fewer than 10 codes each, and the ratio varies too little to indicate a trend.
+
+```{r}
+#| label: fig-perf-inp
+#| fig-cap: "**The inpatient perforation ratio stayed at or below two per cent in every year, with the highest value in 2021.** Unit: inpatient appendicitis claims with a perforation code (K35.2, K35.3 or K65 among the secondary diagnoses) as a share of all inpatient appendicitis claims, claims in the sample. The shaded years 2020 and 2021 fall in the COVID-19 pandemic. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024."
+#| fig-height: 4
+# Figure: inpatient perforation ratio per year, the primary indicator. Reads PI$inp_year (A$perf_inp); writes outputs/t02a_perf_inp_year.csv.
+piy <- PI$inp_year
+wcsv(piy,"t02a_perf_inp_year.csv")
+piy <- piy |> mutate(perf_pct = ifelse(perf > 0 & perf < 10, NA, perf_pct))   # rule of 10: a year with fewer than 10 codes shows no point (the line breaks there)
+ggplot(piy, aes(yr, perf_pct)) +
+  annotate("rect", xmin=2019.6, xmax=2021.4, ymin=-Inf, ymax=Inf, alpha=.07, fill=AMBER) +
+  geom_line(color=RED, linewidth=1.3) + geom_point(color=RED, size=3) +
+  geom_label(aes(label=paste0(perf_pct,"%")), vjust=-.5, size=3.2, color=RED, fill="white", alpha=.85, linewidth=0, border.colour=NA, label.r=grid::unit(0,"pt"), label.padding=grid::unit(1.5,"pt")) +
+  yrx() + scale_y_continuous(limits=c(0,max(piy$perf_pct)*1.25)) +
+  labs(x="Year", y="Inpatient perforation ratio (%)") + th()
+```
+
+**The claim-level ratio across all hospital settings rose from under 1% in 2015 to `r N$claim24$text` in 2024, and `r N$perf_out_share$text` of claims with a perforation code are outpatient claims.** The claim-level ratio was below one per cent in 2015 and 2016, reached `r N$claim17$text` in 2017 and stayed between `r N$claim_lo$text` and `r N$claim_hi$text` from 2021 (@fig-perf-claim and @fig-perf-vol). A ruptured appendix is treated in an admission, so the ratio across all settings mostly counts the peritonitis codes of outpatient claims and does not indicate access to surgery. The claim-level ratio therefore provides context, while the inpatient ratio serves as the indicator.
+
+```{r}
+#| label: fig-perf-claim
+#| fig-cap: "**The claim-level perforation ratio rose from below one per cent in 2015 to more than ten per cent in 2024.** Unit: hospital appendicitis claims with a perforation code as a share of all hospital appendicitis claims in all settings, claims in the sample. The shaded years 2020 and 2021 fall in the COVID-19 pandemic. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024."
+#| fig-height: 4
+# Figure: claim-level perforation ratio including outpatient claims, context only. Reads A$perf_year; writes outputs/t02_perf_year.csv.
+py <- A$perf_year
+wcsv(py,"t02_perf_year.csv")
+py <- py |> mutate(perf_pct = ifelse(perf > 0 & perf < 10, NA, perf_pct))   # rule of 10: a year with fewer than 10 codes shows no point
+ggplot(py, aes(yr, perf_pct)) +
+  annotate("rect", xmin=2019.6, xmax=2021.4, ymin=-Inf, ymax=Inf, alpha=.07, fill=AMBER) +
+  geom_line(color=GREY, linewidth=1.1) + geom_point(color=GREY, size=2.6) +
+  geom_text(aes(label=paste0(perf_pct,"%")), vjust=-1, size=3.2, color=GREY) +
+  yrx() + scale_y_continuous(limits=c(0,max(py$perf_pct)*1.2)) +
+  labs(x="Year", y="Claim-level perforation ratio (%)") + th()
+```
+
+```{r}
+#| label: fig-perf-vol
+#| fig-cap: "**The number of hospital appendicitis claims with a perforation code is small in every year against the claims without a code.** Unit: hospital appendicitis claims by perforation code, all settings, claims in the sample. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024."
+#| fig-height: 4
+# Figure: appendicitis claim volume by perforation status per year. Reads A$perf_year; writes nothing.
+pyl <- py |> select(yr, perf, tot) |> mutate(non=tot-perf) |>
+  tidyr::pivot_longer(c(perf,non), names_to="k", values_to="n") |>
+  mutate(k=recode(k, perf="Perforation / complication", non="No complication"))
+ggplot(pyl, aes(yr, n, fill=k)) + geom_col() +
+  scale_fill_manual(values=PERF_COLS, name=NULL) + yrx() +
+  scale_y_continuous(limits=c(0,NA)) +
+  labs(x="Year", y="Appendicitis claims (sample)") + th()
+```
+
+```{r}
+#| label: tbl-perf-year
+#| tbl-cap: "Perforation ratio per year, inpatient indicator and claim-level context. Unit: claims in the sample"
+# Table 1.1: perforation ratio per year, inpatient and claim-level. Reads piy and py; writes nothing.
+pj <- piy |> select(yr, perf_inp=perf, tot_inp=tot, perf_pct_inp=perf_pct) |>
+  left_join(py |> select(yr, perf_pct_claim=perf_pct, tot_claim=tot), by="yr")
+gfmt(gt::gt(pj) |> gt::cols_label(yr="Year", perf_inp="Inpatient perforation", tot_inp="Total inpatient claims",
+    perf_pct_inp="INPATIENT perforation ratio (%)", perf_pct_claim="Claim-level (%, context)", tot_claim="Total claims (all settings)") |>
+  gt::fmt_number(c(perf_inp,tot_inp,tot_claim), decimals=0, sep_mark=",") |> gt::fmt_number(yr, decimals=0, use_seps=FALSE))
+```
+
+*Note.* Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+**The highest inpatient ratio, `r N$inp_hi$text` in 2021, falls in the second year of the COVID-19 pandemic and rests on `r N$inp21_n$text` codes among `r N$inp21_tot$text` claims.** A meta-analysis of adults found a relative risk of `r N$kariya_rr$text` for complicated appendicitis during versus before the pandemic [@kariya2022]. The claims cannot show whether delayed care-seeking explains the 2021 value, and the ratio is too small to distinguish from chance.
+
+### Where the ratio is highest {#sec-rq5-place}
+
+**By island, the claim-level ratio is highest in Maluku-Papua (`r N$isl_hi$text`) and lowest in Sulawesi (`r N$isl_lo$text`), and the inpatient ratio is again highest in Maluku-Papua (`r N$inpisl_hi$text`).** Maluku-Papua's inpatient ratio is based on `r N$inpisl_hi_n$text` codes among `r N$inpisl_hi_tot$text` claims, while Sumatra has the lowest inpatient ratio at `r N$inpisl_lo$text` (@fig-perf-island and @tbl-perf-inp-island). The expectation of H4 holds for the eastern islands, with counts too small to confirm the ranking of the other islands.
+
+```{r}
+#| label: fig-perf-island
+#| fig-cap: "**The claim-level perforation ratio is highest in Maluku-Papua and lowest in Sulawesi.** Unit: hospital appendicitis claims with a perforation code as a share of all hospital appendicitis claims in all settings, pooled 2015-2024, by island of residence of the member, claims in the sample. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024."
+#| fig-height: 3.6
+# Figure: claim-level perforation ratio by island. Reads A$perf_island; writes outputs/t03_perf_island.csv.
+pis <- A$perf_island |> arrange(desc(perf_pct))
+wcsv(pis,"t03_perf_island.csv")
+ggplot(pis, aes(reorder(island,perf_pct), perf_pct, fill=island)) +
+  geom_col(width=.7) + coord_flip() +
+  geom_text(aes(label=paste0(perf_pct,"%")), hjust=-.1, size=3.3, color=NAVY) +
+  scale_fill_manual(values=ISL_COLS, guide="none") +
+  scale_y_continuous(limits=c(0,max(pis$perf_pct)*1.18)) +
+  labs(x=NULL, y="Perforation ratio (% of appendicitis claims)") + th()
+```
+
+```{r}
+#| label: tbl-perf-inp-island
+#| tbl-cap: "Inpatient perforation ratio by island of residence, pooled 2015-2024. Unit: inpatient claims in the sample"
+# Inpatient perforation ratio by island (held in the bundle, A$perf_inp$inp_island; no new computation). Writes outputs/t02b_perf_inp_island.csv.
+pii <- en_df(PI$inp_island) |> arrange(desc(perf_pct))
+wcsv(pii,"t02b_perf_inp_island.csv")
+gfmt(gt::gt(pii) |> gt::cols_label(island="Island", perf="Claims with a perforation code", tot="Inpatient claims", perf_pct="Ratio (%)") |>
+  gt::fmt_number(c(perf,tot), decimals=0, sep_mark=","))
+```
+
+*Note.* Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+**Among provinces with at least 30 appendicitis claims, the claim-level ratio is highest in `r N$pp1_name$text` (`r N$pp1$text`), `r N$pp2_name$text` (`r N$pp2$text`) and `r N$pp3_name$text` (`r N$pp3$text`), followed by Jawa Timur at `r N$pp_jatim$text` on `r N$pp_jatim_n$text` claims.** The highest values are in the eastern provinces and Jawa Timur, on Java, ranks fourth, so a high ratio is not limited to remote provinces (@fig-perf-prov and @tbl-perf-prov). The three highest ratios come from `r N$pp1_n$text`, `r N$pp2_n$text` and `r N$pp3_n$text` codes, so a few claims can change each ratio.
+
+```{r}
+#| label: fig-perf-prov
+#| fig-cap: "**The claim-level perforation ratio is highest in Papua, Maluku Utara and Maluku among the provinces with at least 30 appendicitis claims.** Unit: hospital appendicitis claims with a perforation code as a share of all hospital appendicitis claims in all settings, pooled 2015-2024, the 12 provinces with the highest ratios, with the number of claims in the sample. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024."
+#| fig-height: 4.6
+# Figure: the 12 provinces with the highest claim-level perforation ratio. Reads A$perf_prov; writes outputs/t04_perf_prov.csv.
+pp <- A$perf_prov |> arrange(desc(perf_pct)) |> head(12)
+wcsv(A$perf_prov,"t04_perf_prov.csv")
+ggplot(pp, aes(reorder(prov_name,perf_pct), perf_pct, fill=island)) +
+  geom_col(width=.72) + coord_flip() +
+  geom_text(aes(label=paste0(perf_pct,"% (n=",tot,")")), hjust=-.05, size=3, color=NAVY) +
+  scale_fill_manual(values=ISL_COLS, name=NULL) +
+  scale_y_continuous(limits=c(0,max(pp$perf_pct)*1.3)) +
+  labs(x=NULL, y="Perforation ratio (%)") + th()
+```
+
+```{r}
+#| label: tbl-perf-prov
+#| tbl-cap: "Claim-level perforation ratio by province, provinces with at least 30 appendicitis claims. Unit: claims in the sample"
+# Table 1.2: claim-level perforation ratio by province. Reads A$perf_prov; writes nothing.
+ppt <- A$perf_prov |> select(prov_name, island, perf, tot, perf_pct) |> arrange(desc(perf_pct))
+gfmt(gt::gt(ppt) |> gt::cols_label(prov_name="Province", island="Island", perf="Perforation claims", tot="Total claims", perf_pct="Perforation ratio (%)") |>
+  gt::fmt_number(c(perf,tot), decimals=0, sep_mark=","))
+```
+
+*Note.* Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+### Hospital class {#sec-rq5-class}
+
+**The claim-level ratio differs little between hospital classes A to D, from `r N$hc_lo$text` to `r N$hc_hi$text`; specialty hospitals and hospitals of other or missing class record fewer than 10 perforation claims each and are not shown.** Class B has the highest of the four ratios at `r N$hc_b$text` on `r N$hc_b_n$text` claims and class A the lowest at `r N$hc_a$text` on `r N$hc_a_n$text` claims (@fig-perf-class and @tbl-perf-class). The ratio does not rise from class A to class D, so the hospital class does not separate the claims with a perforation code.
+
+```{r}
+#| label: fig-perf-class
+#| fig-cap: "**The claim-level perforation ratio differs little between hospital classes A to D.** Unit: hospital appendicitis claims with a perforation code as a share of all hospital appendicitis claims in all settings, pooled 2015-2024, by class of the receiving hospital, with the number of claims in the sample. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024."
+#| fig-height: 3.8
+# Figure: claim-level perforation ratio by hospital class. Reads A$perf_hclass; writes outputs/t05_perf_hclass.csv.
+ph <- A$perf_hclass |> filter(!(perf > 0 & perf < 10)) |> arrange(desc(perf_pct))   # rule of 10: a class with fewer than 10 perforation claims is not drawn
+wcsv(ph,"t05_perf_hclass.csv")
+ggplot(ph, aes(reorder(kelas_rs,perf_pct), perf_pct, fill=perf_pct)) +
+  geom_col(width=.7) + coord_flip() +
+  geom_text(aes(label=paste0(perf_pct,"% (n=",tot,")")), hjust=-.05, size=3, color=NAVY) +
+  scale_fill_gradient(low=TEAL, high=RED, guide="none") +
+  scale_y_continuous(limits=c(0,max(ph$perf_pct)*1.3)) +
+  labs(x=NULL, y="Perforation ratio (%)") + th()
+```
+
+```{r}
+#| label: tbl-perf-class
+#| tbl-cap: "Claim-level perforation ratio by class of hospital. Unit: claims in the sample"
+# Table 1.3: claim-level perforation ratio by hospital class. Reads ph; writes nothing.
+gfmt(gt::gt(ph) |> gt::cols_label(kelas_rs="Hospital class", perf="Perforation claims", tot="Total claims", perf_pct="Perforation ratio (%)") |>
+  gt::fmt_number(c(perf,tot), decimals=0, sep_mark=","))
+```
+
+*Note.* Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+## RQ6: What does hospital care look like? {#sec-rq6}
+
+### Severity of the procedure {#sec-rq6-severity}
+
+**Most admissions carry a mild appendix procedure or no appendix procedure group; moderate and severe procedures make up `r N$sev_ms$text` of admissions.** Of the `r N$inp_n$text` inpatient claims, `r N$sev_mild$text` list a mild procedure, `r N$sev_none$text` an ungrouped or non-surgical package, `r N$sev_mod$text` a moderate procedure and `r N$sev_sev$text` a severe or complex procedure (@fig-cbg and @tbl-c1). The mean verified amount rises from IDR `r N$sevc_mild$text` million for a mild procedure to IDR `r N$sevc_mod$text` million for a moderate procedure and IDR `r N$sevc_sev$text` million for a severe procedure. The package appears as a numeric code in 2015 and 2016, so every admission in both years is ungrouped and the tier trend starts in 2017 (@fig-cbg-year).
+
+```{r}
+#| label: fig-cbg
+#| fig-cap: "**Mild appendix procedures dominate the severity groups of admissions.** Unit: weighted inpatient claims by tier of the appendix procedure in the INA-CBG package. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-height: 4
+# Figure: distribution of appendix-procedure severity. Reads A$cbg_sev; writes outputs/t18_cbg_sev.csv.
+cs <- A$cbg_sev |> mutate(sev=factor(sev, levels=c("Mild","Moderate","Severe / Complex","Ungrouped / non-surgical")))
+wcsv(cs,"t18_cbg_sev.csv")
+ggplot(cs, aes(sev, wt, fill=sev)) + geom_col(width=.65) +
+  geom_text(aes(label=fmt(wt)), vjust=-.4, size=3, color=NAVY) +
+  scale_fill_manual(values=SEV_COLS, guide="none") +
+  scale_y_continuous(limits=c(0,max(cs$wt)*1.15), labels=label_number(scale=1e-3,suffix="k")) +
+  labs(x="INA-CBG tier", y="Inpatient claims (weighted)") + th()
+```
+
+```{r}
+#| label: fig-cbg-year
+#| fig-cap: "**Mild procedures make up the largest part of the admissions in every year from 2017.** Unit: share of inpatient claims in the sample by tier of the appendix procedure, by year; the tier is not readable in 2015 and 2016. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024."
+#| fig-height: 4
+# Figure: severity composition per year. Reads A$cbg_sev_year; writes nothing.
+csy <- A$cbg_sev_year |> mutate(sev=factor(sev, levels=c("Mild","Moderate","Severe / Complex","Ungrouped / non-surgical")))
+ggplot(csy, aes(yr, raw, fill=sev)) + geom_col(position="fill") + yrx() +
+  scale_fill_manual(values=SEV_COLS, name=NULL) +
+  scale_y_continuous(labels=percent_format()) +
+  labs(x="Year", y="Proportion of inpatient claims") + th()
+```
+
+```{r}
+#| label: tbl-c1
+#| tbl-cap: "Severity of the appendix procedure of admissions and mean verified amount. Unit: inpatient claims"
+# Table C.1: appendix-procedure severity. Reads A$cbg_sev; writes nothing.
+gfmt(gt::gt(A$cbg_sev) |> gt::cols_label(sev="INA-CBG tier", raw="Raw sample", wt="Weighted", mean_cost="Mean cost (Rp)") |>
+  gt::fmt_number(c(raw,wt,mean_cost), decimals=0, sep_mark=","))
+```
+
+*Note.* The amount is the verified amount (FKL48). Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+### Length of stay {#sec-rq6-los}
+
+**Admissions with a perforation code stay `r N$los_perf$text` days on average against `r N$los_noperf$text` days for other admissions in the strict set, and the stay lengthens from hospital class D to class A.** Median stays are `r N$los_perf_med$text` days with a perforation code and `r N$los_noperf_med$text` without, based on only `r N$los_perf_n$text` episodes with a code versus `r N$los_noperf_n$text` without (@fig-los and @tbl-c2). The mean stay is `r N$los_a$text` days in class A, `r N$los_b$text` in class B, `r N$los_c$text` in class C and `r N$los_d$text` in class D. Length of stay follows the direction expected in H5, and the small count of perforated episodes limits comparison.
+
+```{r}
+#| label: fig-los
+#| fig-cap: "**Admissions with a perforation code stay about two days longer, and the stay is longest in hospital class A.** Left panel: mean length of stay by perforation code, with the interquartile range as a whisker. Right panel: mean length of stay by hospital class. Unit: inpatient episodes of the strict set. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024."
+#| fig-height: 4
+# Figure: length of stay by perforation status and by hospital class. Reads A$los_perf and A$los_class; writes outputs/t19_los_perf.csv and outputs/t20_los_class.csv.
+lp <- A$los_perf; lc <- A$los_class
+wcsv(lp,"t19_los_perf.csv"); wcsv(lc,"t20_los_class.csv")
+p1 <- ggplot(lp, aes(perf_lab, mean_los, fill=perf_lab)) + geom_col(width=.55) +
+  geom_errorbar(aes(ymin=q1,ymax=q3), width=.18, color=NAVY) +
+  geom_text(aes(label=paste0(mean_los," days")), vjust=-.6, size=3.1, color=NAVY) +
+  scale_fill_manual(values=PERF_COLS, guide="none") + scale_y_continuous(limits=c(0,max(lp$q3)*1.2)) +
+  labs(x=NULL, y="Length of stay (days)") + ggtitle("By perforation code") + th()
+p2 <- ggplot(lc, aes(reorder(kelas_rs,mean_los), mean_los, fill=mean_los)) + geom_col(width=.7) + coord_flip() +
+  geom_text(aes(label=mean_los), hjust=-.2, size=3, color=NAVY) +
+  scale_fill_gradient(low=TEAL, high=RED, guide="none") + scale_y_continuous(limits=c(0,max(lc$mean_los)*1.2)) +
+  labs(x=NULL, y="Length of stay (days)") + ggtitle("By hospital class") + th()
+p1 + p2
+```
+
+```{r}
+#| label: tbl-c2
+#| tbl-cap: "Length of stay by perforation code. Unit: inpatient episodes of the strict set"
+# Table C.2: length of stay by perforation status. Reads lp; writes nothing.
+gfmt(gt::gt(lp |> select(perf_lab,n_inp,mean_los,median_los,q1,q3)) |>
+  gt::cols_label(perf_lab="Status", n_inp="Inpatient episodes", mean_los="Mean LOS", median_los="Median LOS", q1="Q1", q3="Q3") |>
+  gt::fmt_number(n_inp, decimals=0, sep_mark=","))
+```
+
+*Note.* LOS is length of stay in days, and Q1 and Q3 mark the first and third quartiles. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+### Admission and deaths in hospital {#sec-rq6-deaths}
+
+**Two of every three patients have an admission, and the inpatient case fatality is `r N$cfr_all$text`, with no death among the `r N$cfr_perf_n$text` perforated episodes of the strict set.** Of the cohort patients, `r N$pct_inp$text` had an admission, and the share of patients served in a year who had an admission ranged from `r N$acc_lo$text` in `r N$acc_lo_yr$text` to `r N$acc_hi$text` in `r N$acc_hi_yr$text` (@fig-access and @tbl-f1). The strict set records `r N$cfr_deaths$text` deaths among `r N$cfr_n$text` episodes, and the yearly case fatality ranges from `r N$cfr_yr_lo$text` to `r N$cfr_yr_hi$text`. The cohort includes `r N$died_pts$text` patients who died in hospital. The expectation of H6 holds, and case fatality is not a sensitive indicator at the observed sample size.
+
+```{r}
+#| label: fig-access
+#| fig-cap: "**Most patients served in a year have an admission, and deaths in hospital are rare in every group.** Left panel: share of the patients served in a year who had an admission in the year. Right panel: inpatient case fatality by perforation code, strict set. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024."
+#| fig-height: 4
+# Figure: patients with an admission per year and inpatient case fatality by perforation code. Reads A$surg_access_year, A$cfr_perf, A$cfr_year; writes outputs/t28_cfr_perf.csv, outputs/t29_surg_access.csv and outputs/t30_cfr_year.csv.
+ca <- A$cfr_perf; sa <- A$surg_access_year; cy <- A$cfr_year
+wcsv(ca,"t28_cfr_perf.csv"); wcsv(sa,"t29_surg_access.csv"); wcsv(cy,"t30_cfr_year.csv")
+p1 <- ggplot(sa, aes(yr, pct_inp)) + geom_line(color=NAVY, linewidth=1.2) + geom_point(color=NAVY, size=2.6) +
+  geom_text(aes(label=paste0(pct_inp,"%")), vjust=-1, size=2.7, color=NAVY) + yrx() +
+  scale_y_continuous(limits=c(0,100)) +
+  labs(x="Year", y="% of patients admitted") + ggtitle("Patients with an admission") + th()
+p2 <- ggplot(ca, aes(perf_lab, cfr, fill=perf_lab)) + geom_col(width=.55) +
+  geom_text(aes(label=paste0(cfr,"%")), vjust=-.5, size=3.2, color=NAVY) +
+  scale_fill_manual(values=PERF_COLS, guide="none") + scale_y_continuous(limits=c(0,max(ca$cfr)*1.3+.1)) +
+  labs(x=NULL, y="Inpatient CFR (%)") + ggtitle("Case fatality by perforation code") + th()
+p1 + p2
+```
+
+```{r}
+#| label: tbl-f1
+#| tbl-cap: "Inpatient case fatality by perforation code. Unit: inpatient episodes of the strict set"
+# Table F.1: inpatient case fatality by perforation. Reads ca; writes nothing.
+gfmt(gt::gt(ca |> select(perf_lab,n_adm,deaths,cfr)) |>
+  gt::cols_label(perf_lab="Status", n_adm="Inpatient episodes", deaths="Deaths (in-hospital)", cfr="CFR (%)") |>
+  gt::fmt_number(c(n_adm,deaths), decimals=0, sep_mark=","))
+```
+
+*Note.* The strict set consists of admissions whose admission or main diagnosis is appendicitis, and perforation codes come from the secondary diagnoses. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+### Other conditions of the patients {#sec-rq6-comorbid}
+
+**Hypertension, urinary tract infection and gastric or duodenal disorders are the conditions recorded most often, and `r N$cc0$text` of hospital patients have none of the six counted conditions.** The claims recorded hypertension for `r N$cm_ht$text` of the `r N$n_hosp_pts$text` hospital patients, urinary tract infection for `r N$cm_uti$text`, gastric or duodenal disorders for `r N$cm_gast$text`, diabetes for `r N$cm_dm$text`, anaemia for `r N$cm_anem$text`, peritonitis (K65) for `r N$cm_perit$text`, paralytic ileus or obstruction for `r N$cm_ileus$text` and sepsis for `r N$cm_sepsis$text` (@fig-comorbid and @tbl-g1). One condition was recorded for `r N$cc1$text` of hospital patients, two for `r N$cc2$text` and three or more for `r N$cc3_new$text` (@tbl-g2). The condition shares are lower bounds because hospital claims do not capture conditions treated in primary care and the admission diagnosis field is empty in the early years (@sec-data-checks).
+
+```{r}
+#| label: fig-comorbid
+#| fig-cap: "**Hypertension and urinary tract infection are the most frequent recorded conditions, and most hospital patients have none of the six counted conditions.** Left panel: share of the patients with a hospital claim in whose hospital diagnosis fields each condition is recorded. Right panel: share of the patients with a hospital claim by number of conditions among six counted conditions. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients in the sample."
+#| fig-height: 4.2
+# Figure: co-occurring conditions and the number of conditions per patient. Reads A$comorbid and A$comorbid_count (R/02_corrections.R); writes outputs/t31_comorbid.csv and outputs/t32_comorbid_count.csv.
+cm <- A$comorbid; cc <- A$comorbid_count
+wcsv(cm, "t31_comorbid.csv"); wcsv(cc, "t32_comorbid_count.csv")
+p1 <- ggplot(cm, aes(reorder(komorbid, n_pts), n_pts, fill=n_pts)) + geom_col(width=.72) + coord_flip() +
+  geom_text(aes(label=sprintf("%.1f%%", pct)), hjust=-.1, size=3.2, color=NAVY) +
+  scale_fill_gradient(low=TEAL, high=RED, guide="none") + scale_y_continuous(limits=c(0, max(cm$n_pts)*1.25)) +
+  labs(x=NULL, y="Patients (sample)") + ggtitle("Conditions recorded") + th()
+p2 <- ggplot(cc, aes(n_komorbid, pct, fill=n_komorbid)) + geom_col(width=.65) +
+  geom_text(aes(label=sprintf("%.1f%%", pct)), vjust=-.4, size=3.2, color=NAVY) +
+  scale_fill_manual(values=c("0"=TEAL, "1"=BLUE, "2"=AMBER, "3+"=RED), guide="none") +
+  scale_y_continuous(limits=c(0, max(cc$pct)*1.18)) +
+  labs(x="Number of conditions", y="% of patients with a hospital claim") + ggtitle("Conditions per patient") + th()
+p1 + p2
+```
+
+```{r}
+#| label: tbl-g1
+#| tbl-cap: "Co-occurring conditions of the patients. Unit: unique patients with a hospital claim"
+# Table G.1: co-occurring conditions. Reads cm; writes nothing.
+gfmt(gt::gt(cm) |> gt::cols_label(komorbid="Condition (ICD-10)", n_pts="Patients (sample)", pct="% of patients with a hospital claim") |>
+  gt::fmt_number(n_pts, decimals=0, sep_mark=","))
+```
+
+```{r}
+#| label: tbl-g2
+#| tbl-cap: "Number of co-occurring conditions per patient. Unit: unique patients with a hospital claim"
+# Table G.2: number of co-occurring conditions per patient, from the raw hospital rows. Reads cc; writes nothing.
+gfmt(gt::gt(cc) |> gt::cols_label(n_komorbid="Number of conditions", n_pts="Patients (sample)", pct="% of patients with a hospital claim") |>
+  gt::fmt_number(n_pts, decimals=0, sep_mark=","))
+```
+
+*Note.* Conditions come from the hospital diagnosis fields (FKL15A and the secondary diagnoses) on each of the patients' hospital claims, and a missing field counts as no diagnosis. The table of condition counts includes six of the eight conditions, excluding anaemia and gastric or duodenal disorders. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients in the sample.

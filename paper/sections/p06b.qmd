@@ -1,0 +1,322 @@
+
+## RQ3: Where do the patients live, and where are the patients registered? {#sec-rq3}
+
+### Islands and provinces of residence {#sec-rq3-residence}
+
+**Java holds `r N$isl_java$text` of the weighted patients and Sumatra `r N$isl_sum$text`, and the two islands together hold `r N$isl_two$text` of the patients.** Java accounts for `r N$isl_java_mem$text` of the members, so Java has a slightly smaller share of patients than of members. Jawa Barat accounts for `r N$prov1$text` of the weighted patients, Jawa Tengah `r N$prov2$text` and Jawa Timur `r N$prov3$text` (@fig-island and @fig-prov).
+
+```{r}
+#| label: fig-island
+#| fig-cap: "**Java and Sumatra hold three of every four patients.** Unit: weighted unique patients by island of residence, with the share of the patients. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-height: 3.6
+# Figure: patients served by island. Reads A$geo_island; writes outputs/t11_geo_island.csv.
+gi <- A$geo_island
+wcsv(gi,"t11_geo_island.csv")
+ggplot(gi, aes(reorder(island,wt_pts), wt_pts, fill=island)) + geom_col(width=.7) + coord_flip() +
+  geom_text(aes(label=paste0(fmt(wt_pts)," (",pct,"%)")), hjust=-.05, size=3, color=NAVY) +
+  scale_fill_manual(values=ISL_COLS, guide="none") +
+  scale_y_continuous(limits=c(0,max(gi$wt_pts)*1.25), labels=label_number(scale=1e-3,suffix="k")) +
+  labs(x=NULL, y="Patients (weighted)") + th()
+```
+
+```{r}
+#| label: fig-prov
+#| fig-cap: "**Three provinces of Java hold more than a third of the patients.** Unit: weighted unique patients by province of residence, the 12 provinces with the most patients. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-height: 4.6
+# Figure: the 12 provinces with the most patients. Reads A$geo_prov; writes outputs/t12_geo_prov.csv.
+gp <- A$geo_prov |> filter(prov_name!="Unknown") |> head(12)
+wcsv(A$geo_prov,"t12_geo_prov.csv")
+ggplot(gp, aes(reorder(prov_name,wt_pts), wt_pts, fill=island)) + geom_col(width=.72) + coord_flip() +
+  geom_text(aes(label=fmt(wt_pts)), hjust=-.05, size=2.9, color=NAVY) +
+  scale_fill_manual(values=ISL_COLS, name=NULL) +
+  scale_y_continuous(limits=c(0,max(gp$wt_pts)*1.2), labels=label_number(scale=1e-3,suffix="k")) +
+  labs(x=NULL, y="Patients (weighted)") + th()
+```
+
+### The rate of patients served by province {#sec-rq3-rate}
+
+**The rate of patients served over ten years differs `r N$srp_ratio$text`-fold between the highest-rate province, `r N$srp_top1_name$text` (`r N$srp_top1$text` per 100,000 members), and the lowest-rate province with a known code, `r N$srp_low1_name$text` (`r N$srp_low1$text`).** The rate over ten years is the proportion of members ever served, and the rate across Indonesia is `r N$natrate$text` per 100,000 members (@fig-srate, @tbl-a2 and @fig-map). Jawa Timur has many members and a rate of `r N$srp_jatim$text`, below Jawa Barat's `r N$srp_jabar$text`. The analysis cannot tell whether the differences reflect access, enrolment or coding, and only the size of the provincial differences matches the expectation of H7.
+
+```{r}
+#| label: fig-srate
+#| fig-cap: "**The provinces with the highest rates of patients served over ten years include Kalimantan Utara, Kalimantan Timur and Aceh.** Unit: weighted unique patients per 100,000 members of the weighted sample, the 15 provinces with the highest rates. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-height: 4.6
+# Figure: patients served per 100,000 members, top 15 provinces. Reads A$served_rate_prov; writes outputs/t13_served_rate.csv.
+sr <- A$served_rate_prov |> head(15)
+wcsv(A$served_rate_prov,"t13_served_rate.csv")
+ggplot(sr, aes(reorder(prov_name,rate_per100k), rate_per100k, fill=island)) + geom_col(width=.72) + coord_flip() +
+  geom_text(aes(label=fmt(rate_per100k)), hjust=-.1, size=2.9, color=NAVY) +
+  scale_fill_manual(values=ISL_COLS, name=NULL) +
+  scale_y_continuous(limits=c(0,max(sr$rate_per100k)*1.18)) +
+  labs(x=NULL, y="Per 100,000 members") + th()
+```
+
+```{r}
+#| label: tbl-a2
+#| tbl-cap: "Patients served and rate over ten years by province, the 20 provinces with the highest rates. Unit: unique patients"
+# Table A.2: served rate by province, top 20. Reads A$served_rate_prov; writes nothing.
+gfmt(gt::gt(A$served_rate_prov |> select(prov_name,island,app_wt,rate_per100k) |> head(20)) |>
+  gt::cols_label(prov_name="Province", island="Island", app_wt="Patients (weighted)", rate_per100k="Per 100k JKN") |>
+  gt::fmt_number(c(app_wt,rate_per100k), decimals=0, sep_mark=","))
+```
+
+*Note.* The denominator is the province's weighted members in the sample. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+```{r}
+#| label: fig-map
+#| fig-cap: "**Rates of patients served over ten years are highest in Kalimantan Utara, Kalimantan Timur and Aceh and lowest in Papua, Kalimantan Selatan and Kalimantan Tengah.** Unit: weighted unique patients per 100,000 members of the weighted sample, by province. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-width: 12
+#| fig-height: 5
+# Figure: map of the rate of patients served by province. Reads A$served_rate_prov and geo/; writes nothing (write = FALSE).
+source("R/arc_map.R")
+srm <- A$served_rate_prov |> filter(!grepl("diketahui|unknown", prov_name, ignore.case=TRUE))
+.m <- arc_map(srm, region="prov_name", value="rate_per100k", level="province", legend="per 100k",
+              palette="burden", collapse_papua=TRUE, write=FALSE)
+.m$plot + labs()
+```
+
+```{r}
+#| label: fig-i2
+#| fig-cap: "**The rate of patients served differs several-fold across the provinces with a known code.** Unit: weighted unique patients per 100,000 members of the weighted sample, every province with a known code and a rate above zero. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-height: 7
+# Figure: rate of patients served in every province with a known code. Reads A$served_rate_prov; writes nothing.
+sri2 <- A$served_rate_prov |>
+  dplyr::filter(!grepl("diketahui|unknown", prov_name, ignore.case=TRUE), rate_per100k>0) |>
+  mutate(ratio=max(rate_per100k)/rate_per100k) |> arrange(desc(rate_per100k))
+ggplot(sri2, aes(reorder(prov_name, rate_per100k), rate_per100k, fill=island)) +
+  geom_col(width=.74) + coord_flip() +
+  geom_text(aes(label=fmt(rate_per100k)), hjust=-.08, size=2.6, color=NAVY) +
+  scale_fill_manual(values=ISL_COLS, name=NULL) +
+  scale_y_continuous(expand=expansion(c(0,.16))) +
+  labs(x=NULL, y="Per 100,000 members") + th()
+```
+
+```{r}
+#| label: tbl-i3
+#| tbl-cap: "Rate of patients served over ten years in every province with a known code, and the ratio of the highest province to the province. Unit: unique patients"
+# Table I.3: rate of patients served by province with the ratio to the best province. Reads sri2; writes nothing.
+sri2 |> transmute(Province=prov_name, Island=island, `Served (weighted)`=fmt(app_wt),
+  `JKN members (weighted)`=fmt(genpop_wt), `per 100k`=fmt(rate_per100k),
+  `Best/this ratio`=format(round(ratio,1),nsmall=1)) |>
+  gt::gt() |> gfmt()
+```
+
+*Note.* The denominator is the province's weighted members in the sample. The ratio divides the highest provincial rate by the province's rate. The table excludes the province with an unknown code (`r N$prov_unk_n$text` patients). Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+**The twelve provinces with the lowest rates serve between `r N$des_lo_per1000$text` and `r N$des_hi_per1000$text` patients per 1,000 members, and each rests on `r N$des_n_lo$text` to `r N$des_n_hi$text` patients in the sample.** The lowest province, `r N$srp_low1_name$text`, has a rate `r N$srp_ratio$text` times lower than the highest province (@fig-deserts and @tbl-e2). The ranking uses rates over ten years with the weighted sample as the denominator, so rank alone does not establish a difference between provinces with close rates.
+
+```{r}
+#| label: fig-deserts
+#| fig-cap: "**The twelve provinces with the lowest rate of patients served are spread over Sumatra, Kalimantan, Java and the eastern islands.** Unit: weighted unique patients per 1,000 members of the weighted sample, the 12 provinces with the lowest rates among provinces with a known code. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-height: 5
+# Figure: the 12 provinces with the lowest rate of patients served. Reads A$served_rate_prov and A$geo_prov; writes nothing.
+srdes <- A$served_rate_prov |>
+  dplyr::filter(!grepl("diketahui|unknown", prov_name, ignore.case=TRUE), rate_per100k>0) |>
+  mutate(per1000=rate_per100k/1e2, ratio=max(rate_per100k)/rate_per100k) |>
+  arrange(app_wt/genpop_wt) |> slice_head(n=12)
+ggplot(srdes, aes(reorder(prov_name, -per1000), per1000, fill=per1000)) +
+  geom_col(width=.72) +
+  geom_text(aes(label=format(round(per1000,1),nsmall=1)), hjust=-0.15, size=2.9, color=NAVY) +
+  coord_flip() + scale_fill_gradientn(colours=arc_palette("NCD","seq"), guide="none") +
+  scale_y_continuous(expand=expansion(c(0,.14))) +
+  labs(x=NULL, y="Served per 1,000 members") + th()
+```
+
+```{r}
+#| label: tbl-e2
+#| tbl-cap: "The 12 provinces with the lowest rate of patients served. Unit: unique patients"
+# Table E.2: the 12 provinces with the lowest rate of patients served. Reads srdes; writes nothing.
+srdes |> transmute(Province=prov_name, Island=island, `Served (weighted)`=fmt(app_wt),
+  `JKN members (weighted)`=fmt(genpop_wt), `per 1,000`=format(round(per1000,1),nsmall=1),
+  `Ratio vs best`=format(round(ratio,1),nsmall=1)) |>
+  gt::gt() |> gfmt()
+```
+
+*Note.* The denominator is the province's weighted members in the sample. The ratio divides the highest provincial rate by the province's rate. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+### Registration near home {#sec-rq3-registration}
+
+**Most patients are registered with a primary-care facility in the district of residence.** Of the patients, `r N$mf_kab$text` are registered in the district of residence and `r N$mf_prov$text` in the province of residence (@fig-memfac and @tbl-e1). The share is lowest in Papua Barat (`r N$mf_papbar$text`, `r N$mf_papbar_n$text` patients), DKI Jakarta (`r N$mf_jkt$text`, `r N$mf_jkt_n$text` patients) and DI Yogyakarta (`r N$mf_diy$text`, `r N$mf_diy_n$text` patients). The lowest-share row represents the province with an unknown code, with only `r N$prov_unk_n$text` patients and no district to match, so the row reflects the missing code rather than distance to care.
+
+```{r}
+#| label: fig-memfac
+#| fig-cap: "**Registration in the district of residence is least common in Papua Barat, DKI Jakarta and DI Yogyakarta.** Unit: share of patients registered with a primary-care facility in the district of residence, the 15 provinces with the lowest shares (the national share is stated in the text). Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; patients in the sample."
+#| fig-height: 4.8
+# Figure: patients registered at a facility in the home district, lowest 15 provinces. Reads A$mf_geo, A$mf_geo_prov, A$geo_prov; writes outputs/t27_mf_geo_prov.csv.
+mg <- A$mf_geo; mgp <- A$mf_geo_prov |> left_join(tibble::tibble(prov=A$geo_prov$prov, prov_name=A$geo_prov$prov_name), by="prov")
+wcsv(mgp,"t27_mf_geo_prov.csv")
+mgp2 <- mgp |> filter(!is.na(prov_name)) |> arrange(pct_same_kab) |> head(15)
+ggplot(mgp2, aes(reorder(prov_name,pct_same_kab), pct_same_kab, fill=pct_same_kab)) + geom_col(width=.72) + coord_flip() +
+  geom_text(aes(label=paste0(pct_same_kab,"%")), hjust=-.1, size=2.9, color=NAVY) +
+  scale_fill_gradient(low=RED, high=TEAL, guide="none") + scale_y_continuous(limits=c(0,100)) +
+  labs(x=NULL, y="% of patients with a same-district facility") + th()
+```
+
+```{r}
+#| label: tbl-e1
+#| tbl-cap: "Registration at a facility in the district of residence, the 20 provinces with the lowest shares. Unit: unique patients"
+# Table E.1: member-facility alignment by province, lowest 20. Reads mgp; writes nothing.
+gfmt(gt::gt(mgp |> filter(!is.na(prov_name)) |> select(prov_name,members,pct_same_kab) |> arrange(pct_same_kab) |> head(20)) |>
+  gt::cols_label(prov_name="Province", members="Patients (sample)", pct_same_kab="% same district/city") |>
+  gt::fmt_number(members, decimals=0, sep_mark=","))
+```
+
+*Note.* The unit is the patient in the sample, and Unknown denotes the province with an unknown code. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+## RQ4: How do the patients reach care? {#sec-rq4}
+
+### Care levels {#sec-rq4-levels}
+
+**More than half of the patients are seen in hospital only, and one in nine is seen in primary care only.** Of the weighted patients, `r N$cov_fkrtl_only$text` were seen in hospital only, `r N$cov_both$text` at both levels and `r N$cov_fktp_only$text` in primary care only (@fig-levels and @tbl-b1). The weighted number of primary-care contacts for appendicitis rose from `r N$fktp15$text` in 2015 to `r N$fktp24$text` in 2024. The share of patients seen in hospital only far exceeds the share seen in primary care only, as H2 expects, and `r N$fktp_any$text` of the patients were seen in primary care.
+
+```{r}
+#| label: fig-levels
+#| fig-cap: "**Primary-care contacts rose over the ten years, and most patients were seen in hospital only.** Left panel: weighted appendicitis-related primary-care contacts per year. Right panel: weighted unique patients by care level, with the share of the patients. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-height: 4
+# Figure: primary-care contacts per year and care-level coverage. Reads A$fktp_year and A$coverage; writes outputs/t16_fktp_year.csv and outputs/t17_coverage.csv.
+fy <- A$fktp_year; cov <- A$coverage
+wcsv(fy,"t16_fktp_year.csv"); wcsv(cov,"t17_coverage.csv")
+p1 <- ggplot(fy, aes(yr, wt)) + geom_col(fill=TEAL, width=.7) + yrx() +
+  geom_text(aes(label=fmt(wt)), vjust=-.5, size=2.6, color=NAVY) +
+  scale_y_continuous(limits=c(0,max(fy$wt)*1.18), labels=label_number(scale=1e-3,suffix="k")) +
+  labs(x="Year", y="Contacts (weighted)") + ggtitle("Primary-care contacts per year") + th()
+p2 <- ggplot(cov, aes(reorder(grpc,wt), wt, fill=grpc)) + geom_col(width=.7) + coord_flip() +
+  geom_text(aes(label=paste0(pct,"%")), hjust=-.1, size=3, color=NAVY) +
+  scale_fill_manual(values=c("FKTP + FKRTL"=NAVY,"FKRTL only"=BLUE,"FKTP only"=TEAL,"Other"=GREY), guide="none") +
+  scale_y_continuous(limits=c(0,max(cov$wt)*1.2), labels=label_number(scale=1e-3,suffix="k")) +
+  labs(x=NULL, y="Patients (weighted)") + ggtitle("Patients by care level") + th()
+p1 + p2
+```
+
+```{r}
+#| label: tbl-b1
+#| tbl-cap: "Care-level coverage of the patients. Unit: unique patients"
+# Table B.1: care-level coverage. Reads cov; writes nothing.
+gfmt(gt::gt(cov) |> gt::cols_label(grpc="Care level", wt="Weighted", raw="Raw sample", pct="%") |>
+  gt::fmt_number(c(wt,raw), decimals=0, sep_mark=","))
+```
+
+*Note.* Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+### Hospital setting and ownership {#sec-rq4-setting}
+
+**Outpatient visits outnumber admissions among the hospital claims, and the share of outpatient visits rose from `r N$out_sh15$text` in 2015 to `r N$out_sh24$text` in 2024.** Over ten years, the sample records `r N$out_n$text` outpatient claims against `r N$inp_n$text` inpatient claims (@tbl-c4). Hospital class C accounts for `r N$cls_c$text` of the weighted claims, class B `r N$cls_b$text`, class D `r N$cls_d$text` and class A `r N$cls_a$text`, and private hospitals account for `r N$own_priv$text` of claims against `r N$own_pub$text` for public hospitals (@fig-setting and @tbl-c3).
+
+```{r}
+#| label: tbl-c4
+#| tbl-cap: "Hospital appendicitis claims by setting and year. Unit: claims in the sample and weighted claims"
+# Table of the claims by setting and year. Reads A$setting_split_year; writes outputs/t23_setting_split.csv.
+ssy <- A$setting_split_year
+wcsv(ssy,"t23_setting_split.csv")
+gfmt(gt::gt(ssy) |> gt::cols_label(yr="Year", raw_inp="Inpatient (sample)", raw_out="Outpatient (sample)", wt_inp="Inpatient (weighted)", wt_out="Outpatient (weighted)") |>
+  gt::fmt_number(c(raw_inp,raw_out,wt_inp,wt_out), decimals=0, sep_mark=",") |> gt::fmt_number(yr, decimals=0, use_seps=FALSE))
+```
+
+*Note.* Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+```{r}
+#| label: fig-setting
+#| fig-cap: "**Hospital classes C and B receive most of the claims, and private hospitals hold slightly more claims than public hospitals.** Left panel: weighted hospital claims by class of hospital, with the share of the claims. Right panel: weighted hospital claims by ownership of the hospital. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-height: 4
+# Figure: care setting (hospital class) and facility ownership. Reads A$care_setting_total, A$ownership; writes outputs/t21_care_setting.csv and outputs/t22_ownership.csv.
+ct <- A$care_setting_total; ow <- A$ownership
+wcsv(ct,"t21_care_setting.csv"); wcsv(ow,"t22_ownership.csv")
+p1 <- ggplot(ct, aes(reorder(setting,wt), wt, fill=setting)) + geom_col(width=.7) + coord_flip() +
+  geom_text(aes(label=paste0(pct,"%")), hjust=-.1, size=2.9, color=NAVY) +
+  scale_fill_manual(values=c("Hospital Class A"=NAVY,"Hospital Class B"=BLUE,"Hospital Class C"=TEAL,"Hospital Class D"=AMBER,"Specialty hospital"=PURPLE,"Clinic"=GREEN,"Other/Missing"=GREY), guide="none") +
+  scale_y_continuous(limits=c(0,max(ct$wt)*1.2), labels=label_number(scale=1e-3,suffix="k")) +
+  labs(x=NULL, y="Claims (weighted)") + ggtitle("Hospital class") + th()
+p2 <- ggplot(ow, aes(reorder(owner,wt), wt, fill=owner)) + geom_col(width=.55) +
+  geom_text(aes(label=fmt(wt)), vjust=-.4, size=3, color=NAVY) +
+  scale_fill_manual(values=c("Public"=NAVY,"Private"=AMBER,"Other"=GREY), guide="none") +
+  scale_y_continuous(limits=c(0,max(ow$wt)*1.18), labels=label_number(scale=1e-3,suffix="k")) +
+  labs(x=NULL, y="Claims (weighted)") + ggtitle("Ownership") + th()
+p1 + p2
+```
+
+```{r}
+#| label: tbl-c3
+#| tbl-cap: "Distribution of hospital claims by class of hospital. Unit: claims, weighted"
+# Table C.3: distribution of care setting. Reads ct; writes nothing.
+gfmt(gt::gt(ct) |> gt::cols_label(setting="Setting", wt="Weighted", pct="%") |>
+  gt::fmt_number(wt, decimals=0, sep_mark=","))
+```
+
+*Note.* Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+### Referral to hospital {#sec-rq4-referral}
+
+**A referral link from primary care is rare among admissions and common among outpatient visits.** The referral link field FKP02 is populated from 2018, and the share of all hospital appendicitis claims with a link rose from `r N$ref18$text` in 2018 to `r N$ref24$text` in 2024 (@fig-referral). The link is present in `r N$gate_inp_lo$text` to `r N$gate_inp_hi$text` of claims for admissions from 2018 to 2023, against `r N$gate_out_lo$text` to `r N$gate_out_hi$text` of outpatient claims (@fig-gate and @tbl-d2). The pattern fits patients with an emergency disease reaching hospital directly without a primary-care referral. Over the ten years, `r N$via_n$text` of the `r N$inp_n$text` admissions carry the link, and no admission with the link carries a perforation code, against `r N$direct_perf$text` among the `r N$direct_n$text` admissions without a link, so the ratio cannot be compared between the two entry paths (@tbl-pathway).
+
+```{r}
+#| label: fig-referral
+#| fig-cap: "**The share of hospital claims with a referral link from primary care rose from 2018, and most admissions with a recorded referrer follow a referral from a hospital.** Left panel: share of hospital appendicitis claims with a referral number from primary care, by year. Right panel: type of referring facility among admissions, number of claims in the sample, with the share. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; claims in the sample."
+#| fig-height: 4
+# Figure: referral link by year and type of referrer. Reads A$referral_rate_year, A$referrer_type; writes outputs/t24_referral_rate.csv and outputs/t25_referrer_type.csv.
+rr <- A$referral_rate_year; rt <- A$referrer_type; rg <- A$referral_geo
+wcsv(rr,"t24_referral_rate.csv"); wcsv(rt,"t25_referrer_type.csv")
+p1 <- ggplot(rr, aes(yr, pct_via_fktp)) + geom_line(color=BLUE, linewidth=1.2) + geom_point(color=BLUE, size=2.6) +
+  geom_text(aes(label=paste0(pct_via_fktp,"%")), vjust=-1, size=2.7, color=BLUE) + yrx() +
+  scale_y_continuous(limits=c(0,max(rr$pct_via_fktp)*1.2)) +
+  labs(x="Year", y="% of claims via FKTP referral") + ggtitle("Claims with a referral link") + th()
+rt2 <- rt |> head(6)
+p2 <- ggplot(rt2, aes(reorder(perujuk,raw), raw, fill=perujuk)) + geom_col(width=.7) + coord_flip() +
+  geom_text(aes(label=paste0(pct,"%")), hjust=-.1, size=3, color=NAVY) +
+  scale_fill_manual(values=setNames(COLS6, rt2$perujuk), guide="none") +
+  scale_y_continuous(limits=c(0,max(rt2$raw)*1.2)) +
+  labs(x=NULL, y="Claims (sample)") + ggtitle("Referring facility (admissions)") + th()
+p1 + p2
+```
+
+```{r}
+#| label: fig-gate
+#| fig-cap: "**Outpatient appendicitis claims carry a referral link from primary care far more often than admissions do.** Unit: share of hospital appendicitis claims with a referral link from primary care (FKP02), by setting, 2018-2023, claims in the sample. Source: BPJS Kesehatan Sample Data, regular sample, 2018-2023; a table from an earlier calculation of the same data, not recomputed for this report."
+#| fig-height: 4.4
+# Figure: referral-gate linkage by setting, 2018-2023. Reads data/frozen/edition2/ref_gate.csv (a table of the second edition whose code is not in this folder) and checks its claim counts against A$setting_split_year; writes outputs/t40_ref_gate.csv.
+rg2 <- read.csv("data/frozen/edition2/ref_gate.csv", check.names=FALSE)
+chk <- merge(rg2, A$setting_split_year, by="yr")
+stopifnot(nrow(chk) == nrow(rg2), all(chk$claims == ifelse(grepl("Inpatient", chk$setting), chk$raw_inp, chk$raw_out)))
+wcsv(rg2, "t40_ref_gate.csv")
+ggplot(rg2, aes(yr, pct_via_fkp02, colour=setting)) + geom_line(linewidth=1.2) + geom_point(size=2.6) +
+  geom_text(aes(label=paste0(pct_via_fkp02, "%")), vjust=-1, size=3.2, show.legend=FALSE) +
+  scale_colour_manual(values=c("Inpatient (RITL)"=NAVY, "Outpatient (RJTL)"=BLUE), name=NULL) +
+  scale_x_continuous(breaks=2018:2023) + scale_y_continuous(limits=c(0, 70)) +
+  labs(x="Year", y="% of claims with an FKP02 link") + th()
+```
+
+```{r}
+#| label: tbl-d2
+#| tbl-cap: "Referral link from primary care to hospital by setting, 2018-2023. Unit: claims in the sample"
+# Table D.2: referral-gate linkage by setting. Reads rg2; writes nothing.
+gfmt(gt::gt(rg2) |> gt::cols_label(yr="Year", setting="Setting", claims="Claims", claims_with_referral="Claims with FKTP referral", pct_via_fkp02="% via FKP02") |>
+  gt::fmt_number(c(claims, claims_with_referral), decimals=0, sep_mark=",") |> gt::fmt_number(pct_via_fkp02, decimals=1) |> gt::fmt_number(yr, decimals=0, use_seps=FALSE))
+```
+
+*Note.* The table uses an earlier calculation of the same data without recalculating the results. The claim counts agree with the table of hospital claims by setting. Source: BPJS Kesehatan Sample Data, regular sample, 2018-2023.
+
+**Admissions with a recorded referring facility stay mostly inside the district of the member.** Of the `r N$refgeo_tot$text` admissions with a recorded referring facility, `r N$refgeo_same$text` are referred within the member's district or city, `r N$refgeo_cross_kab$text` across districts within the province and `r N$refgeo_cross_prov$text` across provinces (@tbl-d1). The admission claims list a hospital as the referring facility in `r N$ref_hosp$text` of cases, a health centre in `r N$ref_puskesmas$text` and a primary clinic in `r N$ref_clinic$text`. The claims give no further details about the referring hospital.
+
+```{r}
+#| label: tbl-d1
+#| tbl-cap: "Geography of the referral of admissions. Unit: inpatient claims in the sample"
+# Table D.1: geography of appendicitis inpatient referral. Reads A$referral_geo; writes outputs/t26_referral_geo.csv.
+geo_df <- data.frame(Wilayah=c("Within same district/city","Across districts (same province)","Across provinces"),
+  Klaim=c(rg$same_kab,rg$cross_kab,rg$cross_prov)) |> mutate(pct=round(100*Klaim/sum(Klaim),1))
+wcsv(geo_df,"t26_referral_geo.csv")
+gfmt(gt::gt(geo_df) |> gt::cols_label(Wilayah="Referral reach", Klaim="Inpatient claims", pct="%") |>
+  gt::fmt_number(Klaim, decimals=0, sep_mark=","))
+```
+
+*Note.* The unit is the admission with a recorded referring facility. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+```{r}
+#| label: tbl-pathway
+#| tbl-cap: "Perforation codes among admissions by entry path. Unit: inpatient claims in the sample"
+# Entry pathway against the perforation ratio. Reads A$referral_perf; writes outputs/t06_perf_pathway.csv.
+rp <- A$referral_perf
+wcsv(rp,"t06_perf_pathway.csv")
+gfmt(gt::gt(rp) |> gt::cols_label(pathway="Entry path", perf="Claims with a perforation code", tot="Admissions", perf_pct="Ratio (%)") |>
+  gt::fmt_number(c(perf,tot), decimals=0, sep_mark=","))
+```
+
+*Note.* The ratio for admissions with a referral link rests on `r N$via_n$text` admissions and no perforation code, so the analysis does not compare the two entry paths' ratios. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024.

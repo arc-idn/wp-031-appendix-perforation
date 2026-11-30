@@ -1,0 +1,78 @@
+# Discussion {#sec-discussion}
+
+## Principal findings {#sec-disc-main}
+
+**JKN served `r N$y24$text` weighted patients with appendicitis in 2024, more than twice the `r N$y15$text` of 2015, and the annual rate of patients served rose from `r N$rate15$text` to `r N$rate24$text` per 100,000 members.** The rise follows growth in JKN membership and in care recorded in claims. Claims cannot distinguish rising incidence of appendicitis from more care sought or better coding. Patients are younger than JKN members overall, hospital care is the usual route, and formal-sector segments are over-represented compared with subsidised segments.
+
+**The coded perforation ratio in inpatient claims is `r N$inp_pool$text`, and the ratio cannot yet serve as an indicator of access to emergency surgery.** The inpatient ratio is far below the `r N$drake_perf$text` of appendices reported as perforated in a clinical series of adults [@drake2014]. The perforation code is visible only among secondary diagnoses because the sample records the main diagnosis at three characters. A multicentre study found a sensitivity of `r N$bj_sens$text` for billing codes for complicated appendicitis [@beaulieu2026]. The claim-level ratio across all settings reaches `r N$claim24$text` in 2024, but `r N$perf_out_share$text` of the claims with a perforation code are outpatient claims, where a perforated appendix is not treated. The yearly inpatient ratio rests on `r N$inp_ev_lo$text` to `r N$inp_ev_hi$text` codes, and counts are too small to rank islands, provinces or hospital classes by ratio.
+
+**Place and membership segment mark the largest differences in the rate of patients served.** The rate of patients served over ten years differs `r N$srp_ratio$text`-fold between provinces with a known code and is `r N$icl$text` times as high in segments that are not subsidised as in subsidised segments. Among patients already served, the use of admissions and the share of patients with a perforation code differ little by segment, so the difference in the claims is in who is served.
+
+**A perforation code goes with a higher cost and a longer stay.** An inpatient claim with a perforation code costs `r N$cx_ratio$text` times as much as an inpatient claim without a code, and the stay lasts `r N$los_perf$text` days against `r N$los_noperf$text`. Admissions account for `r N$adm_share$text` of the verified amount of IDR `r N$cost_all$text` billion, and the costliest 10 per cent of patients account for `r N$par10$text`.
+
+## Comparison with other studies {#sec-disc-compare}
+
+**The annual rate of patients served lies in the range of the incidence of appendicitis or appendectomy reported for Western regions, but the two figures count different things.** In the twenty-first century, pooled incidence ranged from `r N$ferris_ee$text` to `r N$ferris_we$text` per 100,000 person-years in Eastern and Western Europe [@ferris2017], and the annual rate of patients served is `r N$rate24$text` per 100,000 members in 2024. The paper counts patients with a claim. The analysis neither counts incident cases nor claims equal appendicitis incidence in Indonesia and Western regions.
+
+**The age profile fits the literature, and the sex profile does not.** In the United States, appendicitis incidence peaks in the second decade of life, and men have higher rates than women at every age [@addiss1990]. In the claims, patients aged 15 to 24 years are over-represented relative to JKN members, and women outnumber men between 15 and 44 years of age. Claims cannot show whether the higher number of women reflects care sought, coding or disease.
+
+**The perforation code of the claims is rarer than perforation in clinical series.** A registry of adults after appendectomy found `r N$drake_perf$text` perforated at final pathology [@drake2014], a multicentre study found `r N$bj_compl$text` of adults with complicated appendicitis [@beaulieu2026], and a children's hospital study found `r N$ingram_perf$text` of children with perforated appendicitis [@ingram2024]. The inpatient ratio of `r N$inp_pool$text` is less than a tenth of the share in each of the three series. The clinical series differ from the claims in population, definition and diagnosis source.
+
+**The timing of perforation lies partly before arrival in hospital.** In a registry of adults, time from arrival to the operating room did not predict perforation [@drake2014], and in a chart review the risk of rupture rose after 36 hours of untreated symptoms [@bickell2006]. A claims indicator based on the perforation code could therefore measure delay before care as much as access to surgery, and claims do not record time from first symptoms.
+
+**The highest inpatient ratio falls in 2021, the second year of the COVID-19 pandemic.** A meta-analysis of adults found a higher rate of complicated appendicitis during the pandemic, with a relative risk of `r N$kariya_rr$text` [@kariya2022]. The 2021 inpatient ratio rests on `r N$inp21_n$text` codes, and claims cannot confirm the association.
+
+## Interpretation by hypothesis {#sec-disc-hypotheses}
+
+@tbl-verdict shows whether the sample supports each hypothesis and what limits the interpretation.
+
+```{r}
+#| label: tbl-verdict
+#| tbl-cap: "Hypotheses and what the sample shows"
+# Table of the seven hypotheses with the verdict of the sample and the limit of the reading. Reads the register of numbers; writes nothing.
+tab(data.frame(
+  No = paste0("H", 1:7),
+  Verdict = c("Partly supported",
+              "Supported",
+              "Supported",
+              "Partly supported",
+              "Supported in direction",
+              "Supported",
+              "Supported in size and gradient"),
+  `What the sample shows` = c(
+    paste0("The age group 15 to 24 years holds ", N$age1524$text, " of the patients against ", N$age1524_mem$text, " of the members and people aged 60 years or more hold ", N$age60$text, " against ", N$age60_mem$text, "; women hold ", N$fem$text, " of the patients"),
+    paste0(N$cov_fkrtl_only$text, " of the patients are seen in hospital only against ", N$cov_fktp_only$text, " in primary care only; a referral link is on ", N$gate_inp_all$text, " of admissions"),
+    paste0(N$inp_pool$text, " of inpatient claims carry a perforation code against ", N$drake_perf$text, " in a clinical series"),
+    paste0("The ratio is highest in Maluku-Papua on both measures and in Papua among provinces; hospital classes A to D differ little (", N$hc_lo$text, " to ", N$hc_hi$text, ")"),
+    paste0("Stay of ", N$los_perf$text, " days against ", N$los_noperf$text, " and a mean amount of IDR ", N$cx_perf$text, " million against ", N$cx_noperf$text, " million"),
+    paste0("Case fatality of ", N$cfr_all$text, " and no death among ", N$cfr_perf_n$text, " perforated episodes"),
+    paste0("Rates differ ", N$srp_ratio$text, "-fold between provinces, and ", N$icl$text, " times between segments")),
+  `What limits the reading` = c("Claims cannot show why women outnumber men",
+                                "The referral field is populated from 2018",
+                                "The code is a lower bound read among the secondary diagnoses",
+                                "The ratios rest on few events and on claims, not on admissions, for provinces and classes",
+                                "Few perforated episodes and no operative findings",
+                                "Deaths outside hospital are not in the claims",
+                                "Access, enrolment and coding cannot be separated"),
+  check.names = FALSE))
+```
+
+*Note.* *Source:* this study.
+
+## Limitations {#sec-disc-limits}
+
+**Claims describe patients served by JKN and a coded perforation signal.** Claims exclude people who do not seek care, pay outside JKN or are not enrolled, so the number served is a lower bound for the number of people with appendicitis. The perforation code is an administrative signal and not an operative finding. The perforation ratio is a lower bound for the reasons of @sec-data-checks.
+
+**The data of the early years are thinner.** The sample has effective hospital claims coverage from 2017. The admission diagnosis field is empty in 2015 and 2016, and fewer claims have amounts before 2017, so the early-year series warrant caution. The same gaps make the shares of other conditions lower bounds.
+
+**The two tables from an earlier calculation are not recomputed for the paper.** The paper only presents the tables for the referral link by setting and the age-standardised ratio, both from an earlier calculation of the same data.
+
+**The order of the membership segments is an assumption.** The concentration index measures inequality across segments, with no measure of household wealth. The paper reports weighted estimates and sample counts without confidence intervals. The chi-square test of the inpatient care gradient is the only test of significance.
+
+## Implications for JKN and programme monitoring {#sec-disc-implications}
+
+**The perforation code needs a validation before the ratio is adopted as a routine indicator.** Comparing the code with the operative or pathology finding in a sample of admissions would give the sensitivity and predictive value of the code in Indonesian claims. An algorithm combining length of stay with the code, as in the children's hospital study [@ingram2024], could be tested in the same sample. Recording the main diagnosis at four characters in data released for research would show K35.2 and K35.3 directly in claims.
+
+**The rate of patients served by province and by membership segment could serve as a marker of access once the sample is large enough.** The rate differs several-fold across provinces and across segments, and a monitoring report could track the rate with confidence intervals and with patients' registered facilities and referral links. A link to data on surgical capacity and travel time would show whether the lowest provinces lack surgeons or lack enrolment.
+
+**The cost of a perforated admission gives a financial reason to follow the ratio once the ratio is valid.** A perforated admission costs about `r N$cx_ratio$text` times an admission without a code, and the claims would let a programme manager estimate the amount at stake in each province as soon as the code is validated.

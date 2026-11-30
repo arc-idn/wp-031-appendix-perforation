@@ -1,0 +1,53 @@
+# Conceptual framework and hypotheses {#sec-framework}
+
+Claims record a person with appendicitis only if the person is enrolled in JKN, reaches a service and receives a diagnosis, and if the diagnosis is coded and a covered service files a claim (@fig-framework). Claims therefore reflect coded primary-care contacts, hospital outpatient visits and admissions with a code from K35 to K37, alongside perforation codes entered among the secondary diagnoses. Claims also show length of stay and discharge status for admissions and the amount verified for each claim. Claims do not record the time from first symptoms to hospital arrival, operative findings or the pathology report. The hypotheses state the patterns expected in claims if @sec-intro accurately describes how JKN records appendicitis and perforation. Each hypothesis names where the pattern would appear. The authors wrote the hypotheses after learning the results of the earlier analyses and test each by describing the sample.
+
+```{r}
+#| label: fig-framework
+#| fig-cap: "**Conceptual framework: from appendicitis in the community to a record in JKN claims, what the claims record at each step and what lies outside the claims.** The diagram is conceptual and no arrow was estimated. The tags above each step show the hypotheses H1 to H7 that the step carries, and the hypotheses are stated in the text of @sec-framework. Source: framework developed for this paper from the literature cited in @sec-intro."
+#| fig-width: 9
+#| fig-height: 5.4
+# Conceptual diagram of the pathway; uses no data. Reads R/08_framework.R; writes nothing.
+f_framework()
+```
+
+**The expected pattern is a larger share of adolescents and young adults among patients than among members, and more men than women among patients (H1).** Appendicitis incidence peaks from 10 to 19 years of age, and men have higher rates than women in every age group [@addiss1990]. The share aged 15 to 24 years is therefore expected to be higher among patients than among members, while the share aged 60 years or more among patients is expected to fall below the share among members, and men are expected to account for more than half of patients.
+
+**Most patients are expected to reach hospital directly, and referral links from primary care are expected to be rare among admissions (H2).** Appendicitis is an abdominal emergency, and the first assessment is clinical [@bhangu2015]. Admissions are therefore expected to carry a referral link from primary care less often than outpatient visits, and the share of patients seen in hospital only is expected to exceed the share seen in primary care only.
+
+**The share of claims with a perforation code is expected to be far below the share of perforated appendices in clinical series (H3).** In a clinical series of adults who had an appendectomy, `r N$drake_perf$text` of appendices were perforated [@drake2014], and in a multicentre series of adults with appendicitis, `r N$bj_compl$text` had complicated disease [@beaulieu2026]. The sample records the main diagnosis at three characters, so only a perforation entered among the secondary diagnoses is visible, and billing codes miss a large part of complicated appendicitis [@beaulieu2026]. The share of inpatient claims with a perforation code is therefore expected to be far below the shares in the clinical series.
+
+**The perforation share is expected to be higher where surgical capacity is limited or distant (H4).** Emergency surgical capacity is limited in low- and middle-income countries [@stewart2014; @meara2015], and the risk of rupture rises with the time before treatment [@bickell2006]. The perforation share is therefore expected to be highest on the eastern islands and in provinces far from large hospitals. The paper reports the share by hospital class and membership segment without a directional expectation.
+
+**Perforated admissions are expected to involve longer hospital stays and higher costs (H5).** Complex appendicitis leads to more complications after surgery [@bhangu2015]. Admissions with a perforation code are therefore expected to have a longer stay and a higher verified amount than admissions without a perforation code.
+
+**Deaths in hospital are expected to be rare, so case fatality is expected to be an insensitive indicator (H6).** Mortality from appendicitis is low [@bhangu2015], so case fatality in hospital is expected to be low and show no clear difference between perforated and other admissions in a sample of one per cent of households.
+
+**The rate of patients served differs more between provinces than the incidence of the disease would, and rises with the ability to pay (H7).** The pooled incidence of appendicitis in the Western world differs little between regions, from `r N$ferris_ee$text` to `r N$ferris_we$text` per 100,000 person-years [@ferris2017], so rates of patients served that differ several-fold between provinces would point to access, enrolment or coding more than to disease. The inverse care law states that good care is least available where the need is greatest [@hart1971]. A rate of patients served that rises from the subsidised to the self-paying and formal-sector segments would therefore signal a difference in access or enrolment.
+
+```{r}
+#| label: tbl-hypotheses
+#| tbl-cap: "Hypotheses, the pattern each hypothesis expects in claims, and the data still missing to test the hypothesis fully"
+# Table of the seven hypotheses with the section of the Results that tests each. Reads nothing; writes nothing.
+tab(data.frame(
+  No = paste0("H", 1:7),
+  `Pattern expected in claims` = c(
+    "A larger share of people aged 15 to 24 years and a smaller share of people aged 60 years or more among the patients than among the members; men more than half of the patients",
+    "A larger share of patients seen in hospital only than in primary care only; a referral link from primary care on few admissions and on more outpatient visits",
+    "A share of inpatient claims with a perforation code far below the shares of clinical series",
+    "The highest perforation share on the eastern islands and in provinces far from large hospitals",
+    "A longer stay and a higher verified amount for admissions with a perforation code",
+    "A small case fatality in hospital without a clear difference between perforated and other admissions",
+    "Rates of patients served that differ several-fold between provinces and are higher in the self-paying and formal-sector segments"),
+  `Tested in` = c("@sec-rq2", "@sec-rq4", "@sec-rq5", "@sec-rq5", "@sec-rq6 and @sec-rq7", "@sec-rq6", "@sec-rq3 and @sec-rq8"),
+  `Data still missing` = c("Date of birth linked to the date of the operation",
+                           "Date and place of the first contact for the abdominal pain",
+                           "Operative and pathology findings for each admission",
+                           "Travel time from the home to a hospital with a surgeon",
+                           "Cost of the care paid outside JKN",
+                           "Deaths outside hospital and the cause of death",
+                           "Household wealth linked to the members"),
+  check.names = FALSE))
+```
+
+*Note.* The hypotheses are descriptive expectations written after the earlier analyses, and the paper makes no claim of registration before analysis. *Source:* this study.

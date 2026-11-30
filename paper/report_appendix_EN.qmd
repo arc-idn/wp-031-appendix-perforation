@@ -1,0 +1,120 @@
+---
+title: "Appendicitis and Perforation in Health Insurance Claims, 2015-2024"
+subtitle: "Patients served, the coded perforation ratio, hospital care, spending and equity, in the BPJS Kesehatan sample of national health insurance claims"
+author: "ARC Research Center, Non-Communicable Diseases"
+date: "2026-11-26"
+date-format: "D MMMM YYYY"
+pagetitle: "Appendicitis and perforation in JKN claims, 2015-2024 | ARC Institute"
+---
+
+```{=html}
+<!--
+==============================================================================
+Appendicitis and appendiceal perforation in the National Health Insurance (JKN), 2015-2024  (canonical paper, English)
+
+HOW TO RUN IN RSTUDIO
+  1. Open "NCD-T-03.Rproj" (in the parent folder) in RStudio.
+  2. Open this file, analysis/report_appendix_EN.qmd, and press Render (or run quarto render report_appendix_EN.qmd in the analysis folder).
+     Output: analysis/report_appendix_EN.html. The numbers behind every exhibit go to analysis/outputs/ (one csv for each, with the names of the
+     earlier editions), the main tables to analysis/outputs/appendix_jkn_master_tables.xlsx, and the register of every number in the text to
+     analysis/outputs/_numbers.csv. The render needs no database and no password. It takes about two minutes.
+  The paper starts from the aggregate tables of the engine (appendix_jkn_aggregates.rds) and from the diagnosis fields of the hospital claims of the
+  patients (data/comorbid_fkrtl_claims.rds, written once by R/00_extract_comorbid.R). The render checks the counts of the rows against the
+  aggregate file and stops if they differ.
+
+FLOW
+  appendix_jkn_aggregates.rds   the aggregate tables of the engine (list A and the patient table pt)
+  data/comorbid_fkrtl_claims.rds   diagnosis fields of the hospital claims of the patients (comorbidity tables, empty-field check)
+  R/01_bundle.R              loads the aggregate file
+  R/02_corrections.R         comorbidity denominators and tables from the raw rows, mean visits
+  R/03_labels_en.R           English labels of the categories
+  R/04_setup.R               packages, options, ARC style (R/arc_style.R)
+  R/05_load.R                runs R/01 to R/03; palette, denominators, helpers
+  R/06_house.R               charts without a title of their own
+  R/07_text_helpers.R        number register of the text, table helper, run information
+  R/08_framework.R           the conceptual diagram
+  R/09_checks.R              checks of the data and arithmetic checks (Appendix A.1)
+  R/10_numbers.R             every number quoted in the text, registered once
+  R/11_workbook.R            companion workbook
+  sections/*.qmd             the chapters of the paper; references.bib and R/apa.csl the sources and their style
+  outputs/                   everything the render writes
+==============================================================================
+-->
+```
+
+```{r}
+#| label: setup
+#| include: false
+# Setup of the render: stops unless the render runs in the analysis folder (Quarto runs the chunks of a document in the folder of the document),
+# then runs the steps of the paper in order. Reads data/ and R/; writes outputs/.
+stopifnot(file.exists("report_appendix_EN.qmd"))
+source(file.path("R", "04_setup.R"))             # step 4: packages, options, ARC style
+source(file.path("R", "05_load.R"))              # step 5: aggregate file, corrections, labels, palette, helpers
+source(file.path("R", "06_house.R"))             # step 6: charts without a title of their own
+source(file.path("R", "07_text_helpers.R"))      # step 7: number register, table helper, run information
+source(file.path("R", "08_framework.R"))         # step 8: the conceptual diagram
+source(file.path("R", "09_checks.R"))            # step 9: checks of the data and arithmetic checks
+source(file.path("R", "10_numbers.R"))           # step 10: every number quoted in the text, registered once
+source(file.path("R", "11_workbook.R"))          # step 11: companion workbook
+knitr::opts_chunk$set(dev = "svglite", fig.ext = "svg", fig.align = "center", out.width = "100%")   # vector figures
+```
+
+::: {.edition-line}
+**Edition 6, 26 November 2026.**
+
+**Author and analysis:** ARC Research Center, Non-Communicable Diseases.
+:::
+
+# Abstract {.unnumbered}
+
+**Background.** Complex appendicitis, defined as gangrenous or perforated, carries more postoperative complications than simple appendicitis. The share of appendicitis cases arriving with perforation is a candidate marker of access to emergency surgery [@bhangu2015]. Claims capture the share only through diagnosis codes. In a multicentre study, billing codes for complicated appendicitis had a sensitivity of `r N$bj_sens$text` [@beaulieu2026]. Little is known from national health insurance scheme (JKN) claims about how many patients with appendicitis the scheme serves, how often a perforation code is recorded, how the share differs by place and membership segment, or what care costs.
+
+**Methods.** The analysis used the 2015 to 2024 regular sample of the BPJS Kesehatan Sample Data. The regular sample covers one per cent of JKN households and is weighted to national projections. The cohort comprises `r N$n_pat$text` patients with a hospital or primary care claim coded K35 to K37, representing `r N$wt_pat$text` weighted patients. The analysis describes the number of patients served, patient profiles and geography, routes to care, the share of claims with a perforation code (K35.2, K35.3 or K65 among the secondary diagnoses), hospital care, the amount verified by BPJS Kesehatan, and equity across membership segments and provinces. The paper reports weighted estimates without confidence intervals.
+
+**Findings.** JKN served `r N$y24$text` weighted patients in 2024, compared with `r N$y15$text` in 2015. The annual rate of patients served rose to `r N$rate24$text` per 100,000 members from `r N$rate15$text` because patient numbers grew faster than membership. Among patients, `r N$age1524$text` were aged 15 to 24 years, compared with `r N$age1524_mem$text` of members, and `r N$fem$text` of patients were women. Of the weighted patients, `r N$cov_fkrtl_only$text` were seen in hospital only. Among inpatient claims, `r N$inp_pool$text` carried a perforation code over the ten years and `r N$inp24$text` in 2024. By contrast, `r N$perf_out_share$text` of claims with a perforation code were outpatient claims. The rate of patients served over ten years differed `r N$srp_ratio$text`-fold between provinces with a known code and was `r N$icl$text` times as high in unsubsidised as in subsidised segments. An inpatient claim with a perforation code cost `r N$cx_ratio$text` times as much as one without a perforation code. The verified amount of hospital claims totalled IDR `r N$cost_all$text` billion over the ten years, and admissions accounted for `r N$adm_share$text` of the amount.
+
+**Interpretation.** The claims record patients who reach JKN mostly through hospital, with the largest differences by province and membership segment. The number of patients is a lower bound of the number of people with appendicitis. A perforation code is far rarer in claims than perforation in clinical series, so the coded ratio cannot yet indicate access to emergency surgery without code validation against operative or pathology findings. Yet a perforation code is associated with a higher cost and a longer stay.
+
+**Keywords:** appendicitis; appendiceal perforation; emergency surgery; national health insurance; claims data; health care costs; health inequality; Indonesia; JKN
+
+{{< include sections/p01_introduction.qmd >}}
+
+{{< include sections/p02_framework.qmd >}}
+
+{{< include sections/p03_data.qmd >}}
+
+{{< include sections/p05_methods.qmd >}}
+
+{{< include sections/p06a.qmd >}}
+
+{{< include sections/p06b.qmd >}}
+
+{{< include sections/p06c.qmd >}}
+
+{{< include sections/p06d.qmd >}}
+
+{{< include sections/p08_discussion.qmd >}}
+
+{{< include sections/p09_data_required.qmd >}}
+
+{{< include sections/p11_answers.qmd >}}
+
+# References {.unnumbered}
+
+::: {#refs}
+:::
+
+{{< include sections/p10_appendix.qmd >}}
+
+{{< include sections/s_codemap.qmd >}}
+
+{{< include sections/p10b_history.qmd >}}
+
+```{r}
+#| label: write-outputs
+#| include: false
+# Closing steps: the register of every number quoted in the text (outputs/_numbers.csv) and the companion workbook
+# (outputs/appendix_jkn_master_tables.xlsx).
+write_numbers()
+write_workbook()
+```

@@ -1,0 +1,47 @@
+# Introduction {#sec-intro}
+
+## Appendicitis and the need for timely surgery {#sec-intro-disease}
+
+Appendicitis is one of the most common abdominal emergencies worldwide, and surgery is the usual treatment [@bhangu2015]. A systematic review of 120 population-based studies found that, in the twenty-first century, the pooled incidence of appendicitis or appendectomy ranged from `r N$ferris_ee$text` per 100,000 person-years in Eastern Europe to `r N$ferris_we$text` in Western Europe and reached `r N$ferris_kr$text` in South Korea, whereas data from newly industrialised countries were sparse [@ferris2017]. Appendicitis is most common in adolescents and young adults and affects men more often than women. In the United States from 1979 to 1984, incidence peaked at `r N$addiss_peak$text` per 10,000 population per year among those aged 10 to 19 years, and men had higher rates than women in every age group, with a rate ratio of `r N$addiss_ratio$text` to 1 [@addiss1990].
+
+Clinicians classify appendicitis as simple or complex, and complex appendicitis, defined as gangrenous or perforated, carries frequent postoperative complications, although mortality is low [@bhangu2015]. Observed differences in the course of appendicitis suggest that one type often seems to perforate before patients reach hospital [@bhangu2015]. In a chart review of 219 appendicitis patients at two inner-city hospitals in the United States, the risk of rupture stayed at 2% or less during the first 36 hours of untreated symptoms and rose to 5% for each following period of 12 hours [@bickell2006]. In a registry of `r N$drake_n$text` adults who had an appendectomy at 52 hospitals in Washington State, final pathology showed perforation in `r N$drake_perf$text` of appendices, and the time from hospital arrival to the operating room did not predict perforation [@drake2014]. Perforation can therefore reflect the delay before the patient reaches hospital as well as the delay inside hospital.
+
+Low- and middle-income countries often lack the capacity needed for emergency surgery. A review of the burden of emergency surgical conditions found that `r N$stewart_70$text` of the deaths from eleven emergency conditions in 2010 occurred in low- and middle-income countries, where many countries had fewer than one operating theatre per 100,000 inhabitants [@stewart2014]. The Lancet Commission on Global Surgery reviewed the evidence and ways to expand access to surgery, a condition of health, welfare and economic development [@meara2015]. The share of appendicitis cases arriving with perforation is therefore a candidate marker of access to emergency surgery because a high share would point to delay before or during care, while a low share would point to timely surgery.
+
+Claims can show the share of appendicitis cases arriving with perforation only through diagnosis codes, and the codes classify perforation less accurately than appendicitis. In `r N$bj_n$text` adults at six medical centres in the United States, billing codes for complicated appendicitis had a sensitivity of `r N$bj_sens$text` and a positive predictive value of `r N$bj_ppv$text` [@beaulieu2026]. In `r N$ingram_n$text` encounters at eight children's hospitals, codes alone classified perforation less accurately than an algorithm combining codes with length of stay [@ingram2024].
+
+## The national insurance scheme and the claims recorded {#sec-intro-jkn}
+
+The national insurance scheme, *Jaminan Kesehatan Nasional* (JKN), is Indonesia's route to universal health coverage and pays for primary care and hospital services [@agustina2019]. BPJS Kesehatan administers JKN and releases claims from a sample of members for research [@fatimah2025]. Hospital claims record each admission and outpatient visit, including diagnosis fields, the payment group of the Indonesian case-base groups (INA-CBG), length of stay, discharge status and amount. Primary-care claims record each contact. The membership file records each member's segment, residence and registered facility.
+
+Claims record only contacts for which a claim is filed, and only codes entered by clinicians and coders. The tenth revision of the International Classification of Diseases (ICD-10) codes appendicitis as K35 to K37, acute appendicitis with generalised peritonitis as K35.2, acute appendicitis with localised peritonitis as K35.3 and peritonitis as K65 [@whoicd10]. The sample records the admission and main diagnoses of a hospital claim at three characters, so K35.2 and K35.3 are visible only where recorded among the secondary diagnoses. A claims study therefore describes patients served by JKN and a coded signal of perforation. The incidence of appendicitis in Indonesia and the share of operated appendices with perforation fall outside the scope of the study.
+
+Little is known from JKN claims about the number of patients with appendicitis the scheme serves, who the patients are, where the patients live, how the patients reach care, how often claims carry a perforation code, how the share differs by place, hospital class and membership segment, what hospital care and deaths look like, what care costs, or whether service is spread equally. The paper uses no survey source, so no population count can be set beside the patients served.
+
+## Research questions {#sec-rq}
+
+The paper asks eight research questions (@tbl-rq). The first asks how many patients JKN served and how the number changed. The second describes who the patients are, and the third examines where patients live and where patients are registered. The fourth asks how patients reach care, and the fifth examines how often a perforation code is recorded and where the share is highest. The sixth describes the hospital care, the deaths and the other conditions of the patients, the seventh describes the spending, and the eighth examines whether the patients served and the perforation share are spread equally across membership segments and provinces. @sec-framework explains the expected pattern in claims for each question and why.
+
+```{r}
+#| label: tbl-rq
+#| tbl-cap: "Research questions and the section of the Results that answers each question"
+# Table of the eight research questions with the section of the Results that answers each. Reads nothing; writes nothing.
+rq <- data.frame(
+  RQ = paste0("RQ", 1:8),
+  `Research question` = c(
+    "How many patients with appendicitis does JKN serve each year, and how has the number changed from 2015 to 2024?",
+    "Who are the patients by type of appendicitis, age, sex, membership segment and ward class, and how do the patients differ from the members of JKN?",
+    "Where do the patients live, which provinces have the lowest rate of patients served, and where are the patients registered for care?",
+    "How do the patients reach care: in primary care, in hospital outpatient clinics or in admissions, in which hospitals and after which referral?",
+    "How often do the claims carry a perforation code, how has the share changed from 2015 to 2024, and where is the share highest?",
+    "What do the claims show about the severity of the hospital procedure, the length of stay, the deaths in hospital and the other conditions of the patients?",
+    "What do the claims cost JKN, on which services, how concentrated is the spending and how much more does a perforated admission cost?",
+    "Are the patients served and the perforation share spread equally across membership segments, islands and provinces?"),
+  `Evidence in the Results` = c("@sec-rq1", "@sec-rq2", "@sec-rq3", "@sec-rq4", "@sec-rq5", "@sec-rq6", "@sec-rq7", "@sec-rq8"),
+  check.names = FALSE)
+tab(rq)
+```
+
+*Note.* Appendicitis means codes K35 to K37 of the tenth revision of the International Classification of Diseases (ICD-10) [@whoicd10]. The paper defines coded perforation as a code K35.2, K35.3 or K65 among a claim's secondary diagnoses (@sec-data-defs). *Source:* this study.
+
+The estimates describe patients and contacts in the regular sample, weighted to the national projection of JKN members, unless the text gives a sample count. The paper does not estimate the incidence of appendicitis in Indonesia.

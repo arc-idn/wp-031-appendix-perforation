@@ -1,0 +1,6 @@
+"Step","Patients (raw sample)"
+"Sample members (regular)",2590751
+"Has >=1 FKRTL claim 2015-2024",976214
+"Patients with an appendicitis code in FKRTL",18933
+"Patients with an appendicitis code in FKTP",9374
+"Analytic appendicitis cohort (combined)",21577

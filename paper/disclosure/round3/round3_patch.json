@@ -1,0 +1,244 @@
+{
+"paper": 31,
+"figures": 36,
+"figure_edits": {
+"15": [
+[
+": miter; fill: #C9A04F;' />\n<rect x='442.98' y='",
+"' style='stroke-width: 1.16; stroke: none; strok",
+"87.31' width='32.15' height='150.03",
+128
+],
+[
+"utt; stroke-linejoin: miter; fill: #1E3A5F;' />\n",
+"<text x='517.51' y='65.52' text-anchor='middle' ",
+"",
+512
+],
+[
+"AndGlyphs'>1,897,060</text>\n<text x='459.06' y='",
+"' text-anchor='middle' style='font-size: 8.54px;",
+"84.87",
+128
+],
+[
+"ze: 8.54px;fill: #1E3A5F; font-family: \"Arial\";'",
+"</g>\n<g clip-path='url(#cpMC4wMHw1NzYuMDB8MC4wMH",
+">1,680,462</text>\n",
+512
+],
+[
+"8 ' style='stroke-width: 0.64; stroke-linecap: butt;' />\n<polyline points='365.53,247.34 552.59,247.34 ' style='stroke-width: 0.75; stroke-linecap: square;' />\n",
+"<polyline points='459.06,250.33 459.06,247.34 ' style='stroke-width: 0.64; stroke-linecap: butt;' />\n<polyline points='517.51,250.33 517.51,247.34 ' style='stro",
+"",
+256
+],
+[
+".34 ' style='stroke-width: 0.64; stroke-linecap: butt;' />\n<polyline points='517.51,250.33 517.51,247.34 ' style='stroke-width: 0.64; stroke-linecap: butt;' />\n",
+"<text x='459.06' y='260.59' text-anchor='middle' style='font-size: 11.00px; font-family: \"Arial\";'",
+"",
+512
+],
+[
+"tyle='font-size: 11.00px; font-family: \"Arial\";'",
+"</text>\n<text x='517.51' y='260.59' text-anchor=",
+">Public or other",
+128
+]
+],
+"16": [
+[
+"utt; stroke-linejoin: miter; fill: #C9A04F;' />\n",
+"<text x='525.64' y='51.82' style='font-size: 8.5",
+"",
+1024
+],
+[
+"px' lengthAdjust='spacingAndGlyphs'>2.9%</text>\n",
+"</g>\n<g clip-path='url(#cpMC4wMHw1NzYuMDB8MC4wMH",
+"",
+1024
+],
+[
+"stroke-width: 0.75; stroke-linecap: square;' />\n",
+"<text x='401.71' y='159.08' text-anchor='end' st",
+"",
+1024
+]
+],
+"20": [
+[
+"'url(#cpNDkuNDl8NTU4LjA3fDUuOTh8MjE4Ljcx)'>\n<rect x='49.49' y='5.98' width='508.58' height='212.73' style='stroke-width: 1.16; stroke: none; fill: #FFFFFF;' />\n",
+"<rect x='119.31' y='208.33' width='42.03' height='0.71' style='stroke-width: 1.16; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #8F3B17;' /",
+"",
+1024
+],
+[
+"55 ' style='stroke-width: 0.64; stroke-linecap: butt;' />\n<polyline points='49.49,218.71 558.07,218.71 ' style='stroke-width: 0.75; stroke-linecap: square;' />\n",
+"<polyline points='140.32,221.70 140.32,218.71 ' style='stroke-width: 0.64; stroke-linecap: butt;' />\n<polyline points='187.02,221.70 187.02,218.71 ' style='stro",
+"",
+256
+],
+[
+".71 ' style='stroke-width: 0.64; stroke-linecap: butt;' />\n<polyline points='513.93,221.70 513.93,218.71 ' style='stroke-width: 0.64; stroke-linecap: butt;' />\n",
+"<text x='140.32' y='231.97' text-anchor='middle' style='font-size: 11.00px; font-family: \"Arial\";' textLength='14.34px' lengthAdjust='spacingAndGlyphs'>'16</tex",
+"",
+512
+]
+],
+"34": [
+[
+"utt; stroke-linejoin: miter; fill: #8F3B17;' />\n",
+"<text x='188.88' y='71.82' style='font-size: 8.5",
+"",
+512
+],
+[
+"x' lengthAdjust='spacingAndGlyphs'>11.7%</text>\n",
+"</g>\n<g clip-path='url(#cpMC4wMHw1NzYuMDB8MC4wMH",
+"",
+512
+],
+[
+"stroke-width: 0.75; stroke-linecap: square;' />\n",
+"<text x='82.43' y='175.89' text-anchor='end' sty",
+"",
+512
+]
+]
+},
+"text_edits": [
+[
+"ted hospital claims by ownership of the hospital",
+". Source: BPJS Kesehatan Sample Data, regular sa",
+"; claims at hospitals of other ownership, fewer than 10 in the sample, are counted with public hospitals",
+128
+],
+[
+"ted hospital claims by ownership of the hospital",
+". Source: BPJS Kesehatan Sample Data, regular sa",
+"; claims at hospitals of other ownership, fewer than 10 in the sample, are counted with public hospitals",
+128
+],
+[
+", number of claims in the sample, with the share",
+". Source: BPJS Kesehatan Sample Data, regular sa",
+"; referring facilities with few admissions are not drawn",
+128
+],
+[
+", number of claims in the sample, with the share",
+". Source: BPJS Kesehatan Sample Data, regular sa",
+"; referring facilities with few admissions are not drawn",
+128
+],
+[
+"ation code, all settings, claims in the sample. ",
+"Source: BPJS Kesehatan Sample Data, regular samp",
+"The year 2015, with fewer than 10 claims with a perforation code, is not drawn. ",
+128
+],
+[
+"ation code, all settings, claims in the sample. ",
+"Source: BPJS Kesehatan Sample Data, regular samp",
+"The year 2015, with fewer than 10 claims with a perforation code, is not drawn. ",
+128
+],
+[
+"nt ratio is based on 14 codes among 767 claims, ",
+" 0.51% (<a href=\"#fig-perf-island\" class=\"quarto",
+"and Sumatra’s inpatient ratio is",
+128
+],
+[
+"t_row gt_left\" headers=\"prov_name\">Kalimantan Barat</td>\n<td class=\"gt_row gt_left\" headers=\"island\">Kalimantan</td>\n<td class=\"gt_row gt_right\" headers=\"perf\">",
+"</td>\n<td class=\"gt_row gt_right\" headers=\"tot\">586</td>\n<td class=\"gt_row gt_right\" headers=\"perf_pct\">",
+"withheld",
+128
+],
+[
+"\n<td class=\"gt_row gt_right\" headers=\"perf_pct\">",
+"</td>\n</tr>\n<tr class=\"even\">\n<td class=\"gt_row ",
+"withheld",
+128
+],
+[
+" class=\"gt_row gt_left\" headers=\"prov_name\">Gorontalo</td>\n<td class=\"gt_row gt_left\" headers=\"island\">Sulawesi</td>\n<td class=\"gt_row gt_right\" headers=\"perf\">",
+"</td>\n<td class=\"gt_row gt_right\" headers=\"tot\">185</td>\n<td class=\"gt_row gt_right\" headers=\"perf_pct\">",
+"withheld",
+128
+],
+[
+"\n<td class=\"gt_row gt_right\" headers=\"perf_pct\">",
+"</td>\n</tr>\n<tr class=\"even\">\n<td class=\"gt_row ",
+"withheld",
+128
+],
+[
+"g 12,226 episodes, and the yearly case fatality ",
+"%. The cohort includes 113 patients who died in ",
+"stays below 1.4",
+128
+],
+[
+"hip segment. Unit: unique patients in the sample",
+"\n</figcaption>\n<div aria-describedby=\"tbl-perf-s",
+". Counts under 10 are shown as &lt;10 and values derived from them as n&lt;10; a further cell is withheld where it would reveal one.",
+128
+],
+[
+"</td>\n<td class=\"gt_row gt_right\" headers=\"tot\">",
+"</td>\n<td class=\"gt_row gt_right\" headers=\"perf_",
+"withheld",
+128
+],
+[
+"s with a perforation code by island of residence",
+". Right panel: weighted patients served per 100,",
+"; patients with an unknown province (39) are not drawn",
+128
+],
+[
+"s with a perforation code by island of residence",
+". Right panel: weighted patients served per 100,",
+"; patients with an unknown province (39) are not drawn",
+128
+],
+[
+"ss=\"gt_row gt_center\" headers=\"mean_visits\">2.3</td>\n<td class=\"gt_row gt_right\" headers=\"pct_inp\">withheld</td>\n<td class=\"gt_row gt_right\" headers=\"pct_perf\">",
+"</td>\n<td class=\"gt_row gt_right\" headers=\"median_cost\">3,340,000</td>\n</tr>\n</tbody>\n</table>\n\n</div>\n</div>\n</div>\n</figure>\n</div>\n</div>\n<p><em>Note.</em> T",
+"8.6",
+128
+],
+[
+"ion by membership segment. Unit: unique patients",
+"\n</figcaption>\n<div aria-describedby=\"tbl-ses-ca",
+". Counts under 10 are shown as &lt;10 and values derived from them as n&lt;10; a further cell is withheld where it would reveal one.",
+128
+],
+[
+"s=\"gt_row gt_right gt_striped\" headers=\"Sample\">",
+"</td>\n<td class=\"gt_row gt_right gt_striped\" hea",
+"withheld",
+128
+],
+[
+"tio by membership segment. Unit: unique patients",
+"\n</figcaption>\n<div aria-describedby=\"tbl-i6-cap",
+". Counts under 10 are shown as &lt;10 and values derived from them as n&lt;10; a further cell is withheld where it would reveal one.",
+128
+],
+[
+"t_right gt_striped\" headers=\"patients_weighted\">",
+"</td>\n<td class=\"gt_row gt_right gt_striped\" hea",
+"withheld",
+128
+],
+[
+"ot treated. The yearly inpatient ratio rests on ",
+", and counts are too small to rank islands, prov",
+"22 codes or fewer, and on fewer than 10 in four of the ten years",
+128
+]
+]
+}

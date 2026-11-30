@@ -1,0 +1,39 @@
+# Data {#sec-data}
+
+## Source {#sec-data-sources}
+
+The analysis used the BPJS Kesehatan Sample Data as the only source. The data are a one per cent sample of households enrolled in JKN (the regular sample), released for research in three parts comprising the membership file, hospital claims (FKRTL) and primary-care claims (FKTP) [@fatimah2025]. The sample counts `r N$n_members$text` members. Each person's PSTV15 weight projects the sample to the national membership. Every estimate is weighted unless the text specifies a sample count. The weighted membership file totals `r N$w_members$text` million people, above the `r N$djsn24$text` million members the national social security council reported for 2024, so rates with the weighted file as denominator are lower than rates with the council total.
+
+The paper's results draw on summary tables compiled by cleaning and counting the claims. A single reading of the patients' hospital-claim diagnosis fields supplied the rows for the comorbidity counts. The rows cover `r N$n_rows_hosp$text` hospital claims from `r N$n_hosp_pts$text` patients, and the row counts agree with the summary tables. The paper uses no survey source.
+
+## Cohort and definitions {#sec-data-defs}
+
+An **appendicitis patient** is a member with at least one claim from 2015 to 2024 carrying a code from K35 to K37. A hospital claim counts when an admission, main or secondary diagnosis field (FKL15A, FKL16, FKL17A, FKL18) starts with K35, K36 or K37, or when the secondary-diagnosis list (SDX) contains such a code. A primary-care claim counts when a diagnosis field (FKP14A, FKP15) carries such a code. Among the cohort's `r N$n_pat$text` patients, `r N$n_fkrtl_pts$text` have a hospital appendicitis claim, `r N$n_fktp_pts$text` have a primary-care appendicitis claim, and `r N$n_both$text` appear at both levels (@tbl-cohort). The cohort represents `r N$wt_pat$text` weighted patients over the ten years.
+
+The **type of appendicitis** follows a fixed priority order. A patient with several codes is counted once, in the first applicable group: acute appendicitis (K35), other appendicitis (K36) or unspecified appendicitis (K37).
+
+A **perforation code** is K35.2 (acute appendicitis with generalised peritonitis), K35.3 (acute appendicitis with localised peritonitis) or K65 (peritonitis) in a claim's secondary-diagnosis list. The **inpatient perforation ratio** divides inpatient appendicitis claims with a perforation code by all inpatient appendicitis claims. The **claim-level ratio** divides the same count by appendicitis claims across all hospital settings. The paper calls the measure a coded perforation ratio because the code is an administrative signal, not an operative finding. The patient-level share of perforation is the share of patients with a perforation code in any claim. A second set of inpatient claims, the **strict set**, includes claims with appendicitis in the admission or main diagnosis (FKL15A or FKL17A). The analysis uses the strict set to measure length of stay and case fatality.
+
+## Measures {#sec-data-measures}
+
+The **annual rate of patients served** is the weighted number of patients with a claim in a year per 100,000 members of the national scheme in that year. The **rate of patients served over ten years** is the weighted number of patients across the ten years per 100,000 weighted sample members. Provincial, island and membership-segment rates use the ten-year measure, called the proportion of members ever served in the paper. **Age** is age in the calendar year of the first claim in the sample. **Residence** is the member's province and district. The **registered facility** is the primary-care facility where the member is registered. **Cost** is the amount verified by BPJS Kesehatan for each hospital claim (field FKL48), weighted and expressed in current rupiah. **Inpatient case fatality** is the share of inpatient episodes in the strict set with death recorded as the discharge status.
+
+## What the checks of the data found {#sec-data-checks}
+
+The data checks found eight facts that affect interpretation of the results. The paper repeats each fact where relevant.
+
+**The main diagnosis of a hospital claim carries three characters, so a perforation code can be read only among the secondary diagnoses.** The codes K35.2 and K35.3 have four characters, so perforation is read from the secondary-diagnosis list. The coded perforation ratio is a lower bound of the share of perforated appendices, and the share of inpatient claims with a perforation code is `r N$perf_inp_pool$text`.
+
+**Most claims with a perforation code are outpatient claims.** Of the `r N$perf_all_n$text` hospital claims with a perforation code, `r N$perf_out_n$text` (`r N$perf_out_share$text`) are outpatient claims and `r N$perf_inp_n$text` are inpatient claims. A ruptured appendix is treated during an admission, so an outpatient claim's perforation code cannot indicate treatment of a perforated appendix during the visit. The claim-level ratio across all settings rose from under 1% in 2015 to `r N$perf_claim24$text` in 2024 and rests on outpatient claims, so the inpatient ratio is the primary indicator and the claim-level ratio provides context.
+
+**The admission diagnosis field is empty in the early years.** FKL15A is empty in 2015 and 2016 and in some claims from 2017 and 2018. The case definition uses all five diagnosis fields, so the analysis identifies patients in claims from the early years. Comorbidity counts use only FKL15A and the secondary diagnoses. FKL15A is empty in `r N$na15_rows$text` of the patients' `r N$n_rows_hosp$text` hospital claims (`r N$na15_share$text`), so the early-year comorbidity shares are lower bounds.
+
+**The amount of a claim changes character between 2016 and 2017.** The median verified amount per claim fell from IDR `r N$med16$text` million in 2016 to IDR `r N$med17$text` million in 2017, and the mean fell from IDR `r N$mean16$text` million to IDR `r N$mean17$text` million. The fall suggests outpatient claims carry an amount only from 2017. The notes that accompany the summary tables state that hospital coverage in the sample is effective from 2017. The paper therefore compares spending from 2017 and reports earlier years with caution.
+
+**The analysis uses two sets of inpatient claims.** The perforation ratio and cost of perforation use the `r N$inp_n$text` inpatient claims in the broad case definition, including `r N$perf_inp_n$text` perforation codes. Length of stay and case fatality use `r N$strict_inp$text` strict-set episodes, including `r N$strict_perf$text` perforated episodes, so the number of perforated episodes differs between the measures.
+
+**Hospital diagnosis fields exist only for patients with a hospital claim.** Of the `r N$n_pat$text` patients, `r N$n_hosp_pts$text` have a hospital claim and `r N$n_no_hosp$text` are seen in primary care only, so the shares of other conditions use the `r N$n_hosp_pts$text` hospital patients as the denominator. The table of condition counts covers the same hospital patients.
+
+**A missing diagnosis field counts as no diagnosis.** A patient with an empty diagnosis field counts as having no condition recorded in the field, so the row for three or more conditions totals `r N$cc3_new$text` patients.
+
+**The province is unknown for some patients, and the weighted file exceeds the council total.** The province is unknown for `r N$prov_unk_n$text` patients (`r N$prov_unk_w$text` of the weighted patients). The weighted membership file exceeds the 2024 council total by `r N$mem_excess$text`.

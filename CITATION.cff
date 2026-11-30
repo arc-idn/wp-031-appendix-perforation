@@ -1,0 +1,38 @@
+cff-version: 1.2.0
+message: "If you use this paper, its code or its tables, please cite the working paper as below."
+type: software
+title: "Appendicitis and Perforation in Health Insurance Claims, 2015-2024"
+version: "1"
+date-released: 2026-11-29
+url: "https://arcinstitute.or.id/working-papers/31/"
+repository-code: "https://github.com/arc-idn/wp-031-appendix-perforation"
+license:
+  - CC-BY-4.0
+  - MIT
+authors:
+  - name: "ARC Research Center, Non-Communicable Diseases"
+abstract: "Complex appendicitis, defined as gangrenous or perforated, carries more postoperative complications than simple appendicitis. The share of appendicitis cases arriving with perforation is a candidate marker of access to emergency surgery (Bhangu et al., 2015). Claims capture the share only through diagnosis codes. In a multicentre study, billing codes for complicated appendicitis had a sensitivity of 0.59 (Beaulieu-Jones et al., 2026). Little is known from national health insurance scheme (JKN) claims about how many patients with appendicitis the scheme serves, how often a perforation code is recorded, how the share differs by place and membership segment, or what care costs."
+keywords:
+  - "JKN Services"
+  - "appendicitis"
+  - "perforation"
+  - "surgical access"
+  - "referral"
+  - "JKN"
+preferred-citation:
+  type: report
+  title: "Appendicitis and Perforation in Health Insurance Claims, 2015-2024"
+  authors:
+    - name: "ARC Research Center, Non-Communicable Diseases"
+  institution:
+    name: "ARC Institute"
+  collection-title: "ARC Working Papers"
+  number: "31"
+  volume: 1
+  issue: "2"
+  version: "1"
+  year: 2026
+  month: 11
+  date-published: 2026-11-29
+  url: "https://arcinstitute.or.id/working-papers/31/"
+  license: CC-BY-4.0

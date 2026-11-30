@@ -1,0 +1,20 @@
+## A.6 Revision history {.unnumbered #sec-app-history}
+
+```{r}
+#| label: tbl-history
+#| tbl-cap: "Editions of the report and what changed in each edition"
+# Formal revision history of the report. Reads the register of numbers (R/10_numbers.R); writes nothing.
+tab(data.frame(
+  Edition = 1:6,
+  Date = c("21 June 2026", "3 July 2026", "8 November 2026", "20 November 2026", "24 November 2026", "26 November 2026"),
+  `What changed` = c(
+    "First edition: ten-year weighted analysis of appendicitis and of the perforation ratio in JKN claims.",
+    "Foundation layer (cohort flow, sample characteristics), referral-gate linkage, service deserts, served rate by province, gradient by membership segment, concentration index and age-standardised ratio added.",
+    paste0("Factual corrections. The shares of other conditions divide by the ", N$n_hosp_pts$text, " patients with at least one hospital claim and no longer by all ", N$n_pat$text, " patients (", N$g1_phrase$text, "). The table of the number of conditions is rebuilt from the raw hospital diagnosis rows, a missing field counting as no diagnosis (", N$g2_phrase$text, "). The mean visits per patient are shown with one decimal (", N$vis_phrase$text, "). The unallocated province is no longer ranked in the rate of patients served by province, so the gap between the highest and the lowest province is ", N$srp_ratio$text, "-fold and not 28.2-fold. The concentration index follows the locked method, with ever inpatient -0.004 now ", N$ci_inp$text, " and perforation -0.029 now ", N$ci_perf$text, ", and the row for the mean visits (0.013) is removed. Two tables of edition 2 are carried forward, the labels, the limitations and the chart units are in English, and the title is shortened to two lines."),
+    paste0("Rewritten as a paper with an abstract, eight research questions, a framework with seven hypotheses, a data and a methods chapter, results by question, a discussion, data still required, answers to the questions, ", N$n_refs$text, " checked references and an appendix. All ", N$n_fig_ed3$text, " figure files and ", N$n_tab_ed3$text, " tables of edition 3 are kept and no number changed. ", N$n_corr$text, " statements and labels are corrected (Appendix A.1). A table of the inpatient perforation ratio by island, a table of the hospital claims by setting and year, and the ratio of the rate of patients served between segments are added from objects already in the data. The English wording was revised in a language pass."),
+    "Reader language: builder terms and references to builder appendices removed from the reader's text; no number changed.",
+    "English wording revised throughout under the ARC Editorial Standard (substantive prose edit). Numbers, exhibits and pages unchanged."),
+  check.names = FALSE))
+```
+
+*Note.* The numbers of figure files and tables in the rows of the earlier editions are the numbers of those editions. *Source:* this study.
